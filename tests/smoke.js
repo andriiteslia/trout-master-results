@@ -881,8 +881,8 @@ const TESTS = {
     assert(lb.title === 'Лідерборд' && /\/leaderboard$/.test(lb.path), '«Відкрити лідерборд» не відкриває лідерборд: ' + JSON.stringify(lb));
     errs.push.apply(errs, t.errors); await t.ctx.close();
     t = await page(b, MOB, 'season-live', { path: '/about', lang: 'en' });
-    const mo = await t.p.evaluate(() => ['.ab-a-hero', '.ab-a-league', '.ab-a-comm', '.ab-a-steps', '.ab-left .ab-card:last-child'].map((x) => document.querySelector(x).getBoundingClientRect().top));
-    assert(mo.every((v, i) => !i || v > mo[i - 1]), 'порядок на телефоні (вступ, лідерборд, спільнота, фест, бали): ' + JSON.stringify(mo));
+    const mo = await t.p.evaluate(() => ['.ab-a-hero', '.ab-a-league', '.ab-a-comm', '.ab-a-steps'].map((x) => document.querySelector(x).getBoundingClientRect().top));
+    assert(mo.every((v, i) => !i || v > mo[i - 1]), 'порядок на телефоні (вступ, лідерборд, спільнота, фест): ' + JSON.stringify(mo));
     const cyr = await t.p.evaluate(() => (document.querySelector('#home .ab').innerText.match(/[А-Яа-яІіЇїЄєҐґ]+/g) || []));
     assert(!cyr.length, 'ENG: лишилась кирилиця: ' + cyr.slice(0, 8).join(' '));
     errs.push.apply(errs, t.errors); await t.ctx.close();

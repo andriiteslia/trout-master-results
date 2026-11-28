@@ -1,4 +1,4 @@
-  // ===== Розділ «Про лігу» (98-home.js → secHtml('about')): що таке ліга, як проходить фест, бали, лідерборд, спільнота =====
+  // ===== Розділ «Про лігу» (98-home.js → secHtml('about')): що таке ліга, як проходить фест, лідерборд, спільнота =====
   // Тексти — тут (переклад у i18n.js). Числа беремо з даних: фести й поріг призу — payload.league, тури й сезон — payload.season.
   var AB_I_BOT = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/></svg>';
   var AB_I_IG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>';
@@ -19,7 +19,6 @@
     var n = aboutNums();
     var stat = function (big, label) { return '<div class="ab-stat"><b>' + esc(big) + '</b><span>' + esc(label) + '</span></div>'; };
     var step = function (k, t, d) { return '<li><span class="ab-step__n">' + k + '</span><div><strong>' + t + '</strong><p>' + d + '</p></div></li>'; };
-    var pts = function (cls, code, label, p) { return '<li><span class="code ' + cls + '">' + code + '</span><span class="ab-pts__l">' + label + '</span><b>' + p + '</b></li>'; };
     var hero = '<section class="ab-hero ab-a-hero">' +
       (n.season ? '<small>Сезон ' + esc(n.season) + '</small>' : '') +
       '<h2>Ліга турнірів з ловлі форелі</h2>' +
@@ -35,9 +34,6 @@
       step(3, 'Тури', 'У кожному турі ви ловите проти одного суперника. Більше риби — перемога, порівну — нічия.') +
       step(4, 'Результати наживо', 'Таблиця, картка учасника й статистика оновлюються після кожного туру — тут і в Telegram-боті.') +
       '</ol></section>';
-    var score = '<section class="ab-card"><h3>Бали за тур</h3><ul class="ab-pts">' +
-      pts('code-w', 'В', 'Перемога', '3') + pts('code-d', 'РН', 'Рибна нічия', '2') + pts('code-z', 'БН', 'Безрибна нічия', '1') + pts('code-l', 'П', 'Поразка', '0') +
-      '</ul><p class="ab-note">Місце у фесті: бали → перемоги → риба.</p></section>';
     var league = '<section class="ab-card ab-league ab-a-league"><h3>Лідерборд сезону</h3>' +
       '<p>За кожен фест — бали за місце, участь і бонуси. Вони складаються в загальний залік сезону.</p>' +
       '<div class="ab-prize"><img src="assets/reel.webp?v=1" alt="" decoding="async" loading="lazy"><div><small>Головний приз сезону</small><b>Shimano Vanquish CE 2500S</b>' +
@@ -50,9 +46,9 @@
         (IN_TG ? '' : link('btn2-light', AB_BOT, AB_I_BOT + '<span>Бот @troutmasterua_bot</span>')) + '</div>' +
       '<div class="ab-org"><div><strong>Організатор — Андрій Тесля</strong><span>Питання, співпраця й партнерство</span></div>' +
         link('btn2-dark ab-org__go', AB_ORG, '@andriiteslia') + '</div></section>';
-    // Комп: ряд 1 — вступ | спільнота, ряд 2 — «Як проходить фест» і бали | лідерборд.
-    // Телефон: вступ, лідерборд, спільнота, «Як проходить фест», бали
+    // Комп: ряд 1 — вступ | спільнота, ряд 2 — «Як проходить фест» | лідерборд.
+    // Телефон: вступ, лідерборд, спільнота, «Як проходить фест»
     return '<div class="home__col home__col--wide"><div class="ab">' + hero + community +
-      '<div class="ab-col ab-left">' + steps + score + '</div>' + league +
+      '<div class="ab-col ab-left">' + steps + '</div>' + league +
       '</div></div>';
   }
