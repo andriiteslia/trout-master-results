@@ -4458,8 +4458,16 @@ if (a.hasAttribute('data-partner')) trackPartner(a.getAttribute('data-partner'))
 var tg = tgApp();
 if (IN_TG && tg && typeof tg.openTelegramLink === 'function' && /^https:\/\/t\.me\//.test(a.href)) { e.preventDefault(); tg.openTelegramLink(a.href); }
 });
+function renderSeasonKick() {
+var s = homeSeason(), kick = document.getElementById('homeSeason');
+if (!kick || !s) return;
+kick.hidden = !s.name;
+kick.classList.remove('is-skel');
+kick.lastElementChild.textContent = s.name ? 'Сезон ' + s.name : '';
+}
 function renderHome() {
 var sec = LEAGUE_SECS[HOME.sec] ? HOME.sec : 'tours';
+renderSeasonKick();
 HOME.root.classList.toggle('is-sec', sec !== 'tours');
 document.documentElement.classList.toggle('sec-partners', sec === 'partners');
 if (sec !== 'tours') {
@@ -4473,14 +4481,10 @@ return;
 }
 if (HOME_HEAD.title.innerHTML !== HOME_HEAD.titleHtml) { HOME_HEAD.title.innerHTML = HOME_HEAD.titleHtml; HOME_HEAD.lead.textContent = HOME_HEAD.leadText; }
 var s = homeSeason();
-var kick = document.getElementById('homeSeason');
 if (!s) {
 HOME.body.innerHTML = '<div class="home-skel" aria-hidden="true"><i></i><i></i></div>';
 return;
 }
-kick.hidden = !s.name;
-kick.classList.remove('is-skel');
-kick.lastElementChild.textContent = s.name ? 'Сезон ' + s.name : '';
 var cur = homeCurrent();
 var past = s.rounds.filter(function (r) { return r !== cur; }).slice().reverse();
 var h = '<div class="home__col home__col--cur">' + curCardHtml(cur) + '</div>' +
@@ -4690,7 +4694,7 @@ step(4, 'Результати наживо', 'Таблиця, картка уч�
 var score = '<section class="ab-card"><h3>Бали за тур</h3><ul class="ab-pts">' +
 pts('code-w', 'В', 'Перемога', '3') + pts('code-d', 'РН', 'Рибна нічия', '2') + pts('code-z', 'БН', 'Безрибна нічия', '1') + pts('code-l', 'П', 'Поразка', '0') +
 '</ul><p class="ab-note">Місце у фесті: бали → перемоги → риба.</p></section>';
-var league = '<section class="ab-card ab-league"><h3>Лідерборд сезону</h3>' +
+var league = '<section class="ab-card ab-league ab-a-league"><h3>Лідерборд сезону</h3>' +
 '<p>За кожен фест — бали за місце, участь і бонуси. Вони складаються в загальний залік сезону.</p>' +
 '<div class="ab-prize"><img src="assets/reel.webp?v=1" alt="" decoding="async" loading="lazy"><div><small>Головний приз сезону</small><b>Shimano Vanquish CE 2500S</b>' +
 '<span>Для тих, хто відвідав ' + n.min + ' з ' + n.fests + ' фестів</span></div></div>' +
@@ -4702,8 +4706,8 @@ var community = '<section class="ab-card ab-comm ab-a-comm"><h3>Спільнот
 (IN_TG ? '' : link('btn2-light', AB_BOT, AB_I_BOT + '<span>Бот @troutmasterua_bot</span>')) + '</div>' +
 '<div class="ab-org"><div><strong>Організатор — Андрій Тесля</strong><span>Питання, співпраця й партнерство</span></div>' +
 link('btn2-dark ab-org__go', AB_ORG, '@andriiteslia') + '</div></section>';
-return '<div class="home__col home__col--wide"><div class="ab">' + hero + community + steps +
-'<div class="ab-col ab-side">' + score + league + '</div>' +
+return '<div class="home__col home__col--wide"><div class="ab">' + hero + community +
+'<div class="ab-col ab-left">' + steps + score + '</div>' + league +
 '</div></div>';
 }
 /* src/js/99-start.js */

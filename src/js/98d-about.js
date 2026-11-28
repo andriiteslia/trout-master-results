@@ -38,7 +38,7 @@
     var score = '<section class="ab-card"><h3>Бали за тур</h3><ul class="ab-pts">' +
       pts('code-w', 'В', 'Перемога', '3') + pts('code-d', 'РН', 'Рибна нічия', '2') + pts('code-z', 'БН', 'Безрибна нічия', '1') + pts('code-l', 'П', 'Поразка', '0') +
       '</ul><p class="ab-note">Місце у фесті: бали → перемоги → риба.</p></section>';
-    var league = '<section class="ab-card ab-league"><h3>Лідерборд сезону</h3>' +
+    var league = '<section class="ab-card ab-league ab-a-league"><h3>Лідерборд сезону</h3>' +
       '<p>За кожен фест — бали за місце, участь і бонуси. Вони складаються в загальний залік сезону.</p>' +
       '<div class="ab-prize"><img src="assets/reel.webp?v=1" alt="" decoding="async" loading="lazy"><div><small>Головний приз сезону</small><b>Shimano Vanquish CE 2500S</b>' +
       '<span>Для тих, хто відвідав ' + n.min + ' з ' + n.fests + ' фестів</span></div></div>' +
@@ -50,8 +50,9 @@
         (IN_TG ? '' : link('btn2-light', AB_BOT, AB_I_BOT + '<span>Бот @troutmasterua_bot</span>')) + '</div>' +
       '<div class="ab-org"><div><strong>Організатор — Андрій Тесля</strong><span>Питання, співпраця й партнерство</span></div>' +
         link('btn2-dark ab-org__go', AB_ORG, '@andriiteslia') + '</div></section>';
-    // Комп: ряд 1 — вступ | спільнота, ряд 2 — «Як проходить фест» | бали й лідерборд. Телефон: вступ, фест, бали, лідерборд, спільнота
-    return '<div class="home__col home__col--wide"><div class="ab">' + hero + community + steps +
-      '<div class="ab-col ab-side">' + score + league + '</div>' +
+    // Комп: ряд 1 — вступ | спільнота, ряд 2 — «Як проходить фест» і бали | лідерборд.
+    // Телефон: вступ, лідерборд, спільнота, «Як проходить фест», бали
+    return '<div class="home__col home__col--wide"><div class="ab">' + hero + community +
+      '<div class="ab-col ab-left">' + steps + score + '</div>' + league +
       '</div></div>';
   }

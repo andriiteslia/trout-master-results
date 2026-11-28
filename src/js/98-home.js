@@ -330,8 +330,18 @@
     if (IN_TG && tg && typeof tg.openTelegramLink === 'function' && /^https:\/\/t\.me\//.test(a.href)) { e.preventDefault(); tg.openTelegramLink(a.href); }
   });
 
+  // Плашка «Сезон 2026–2027» над заголовком — на всіх розділах (раніше заповнювалась лише на «Турнірах»,
+  // і після оновлення сторінки на іншому розділі лишалась скелетоном)
+  function renderSeasonKick() {
+    var s = homeSeason(), kick = document.getElementById('homeSeason');
+    if (!kick || !s) return;
+    kick.hidden = !s.name;
+    kick.classList.remove('is-skel');
+    kick.lastElementChild.textContent = s.name ? 'Сезон ' + s.name : '';
+  }
   function renderHome() {
     var sec = LEAGUE_SECS[HOME.sec] ? HOME.sec : 'tours';
+    renderSeasonKick();
     HOME.root.classList.toggle('is-sec', sec !== 'tours');
     document.documentElement.classList.toggle('sec-partners', sec === 'partners');
     if (sec !== 'tours') {
@@ -345,14 +355,10 @@
     }
     if (HOME_HEAD.title.innerHTML !== HOME_HEAD.titleHtml) { HOME_HEAD.title.innerHTML = HOME_HEAD.titleHtml; HOME_HEAD.lead.textContent = HOME_HEAD.leadText; }
     var s = homeSeason();
-    var kick = document.getElementById('homeSeason');
     if (!s) {
       HOME.body.innerHTML = '<div class="home-skel" aria-hidden="true"><i></i><i></i></div>';
       return;
     }
-    kick.hidden = !s.name;
-    kick.classList.remove('is-skel');
-    kick.lastElementChild.textContent = s.name ? 'Сезон ' + s.name : '';
     var cur = homeCurrent();
     var past = s.rounds.filter(function (r) { return r !== cur; }).slice().reverse();
     var h = '<div class="home__col home__col--cur">' + curCardHtml(cur) + '</div>' +

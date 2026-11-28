@@ -1960,13 +1960,13 @@ html:has(.mapsheet:not([hidden])){overflow: hidden}
 .lb-row[hidden]{display: none !important}
 
 /* src/css/99e-about.css */
-.ab{display: grid;gap: 16px;align-items: start;grid-template-areas: "hero" "steps" "side" "comm"}
+.ab{display: grid;gap: 16px;align-items: start;grid-template-areas: "hero" "league" "comm" "left"}
 .ab-col{display: grid;gap: 16px;min-width: 0}
 .ab-a-hero{grid-area: hero}
-.ab-a-steps{grid-area: steps}
-.ab-side{grid-area: side}
+.ab-left{grid-area: left}
+.ab-a-league{grid-area: league}
 .ab-a-comm{grid-area: comm}
-@media (min-width: 980px){.ab{grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);gap: 20px;grid-template-areas: "hero comm" "steps side"}
+@media (min-width: 980px){.ab{grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);gap: 20px;grid-template-areas: "hero comm" "left league"}
 .ab-col{gap: 20px}
 .ab-a-hero, .ab-a-comm{align-self: stretch}
 .ab-comm{display: flex;flex-direction: column}

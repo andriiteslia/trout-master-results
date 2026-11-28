@@ -870,6 +870,10 @@ const TESTS = {
     let t = await page(b, DESK, 'season-live', { path: '/about' });
     const a = await t.p.evaluate(() => ({ ok: !!document.querySelector('#home .ab'), stats: Array.from(document.querySelectorAll('.ab-stat b')).map((x) => x.textContent), bot: !!document.querySelector('.ab a[href*="troutmasterua_bot"]'), season: (document.querySelector('.ab-hero small') || {}).textContent }));
     assert(a.ok, 'розділу «Про лігу» немає');
+    const kick = await t.p.evaluate(() => { const k = document.getElementById('homeSeason'); return { skel: k.classList.contains('is-skel'), text: k.textContent.trim(), hidden: k.hidden }; });
+    assert(!kick.skel && !kick.hidden && /Сезон 2026/.test(kick.text), 'плашка сезону не заповнена на розділі після завантаження: ' + JSON.stringify(kick));
+    const order = await t.p.evaluate(() => { const r = (sel) => document.querySelector(sel).getBoundingClientRect(); return { hero: r('.ab-a-hero'), comm: r('.ab-a-comm'), steps: r('.ab-a-steps'), league: r('.ab-a-league') }; });
+    assert(Math.abs(order.hero.top - order.comm.top) < 1 && order.comm.left > order.hero.left && order.league.top > order.comm.top && order.league.left > order.steps.left, 'розкладка на компі: ' + JSON.stringify(order));
     assert(a.stats[0] === '4' && a.stats.includes('3 з 4'), 'цифри сезону: ' + JSON.stringify(a.stats));
     assert(a.bot && /Сезон/.test(a.season || ''), 'немає бота або сезону: ' + JSON.stringify(a));
     await t.p.click('.ab-go'); await t.p.waitForTimeout(500);
@@ -877,6 +881,8 @@ const TESTS = {
     assert(lb.title === 'Лідерборд' && /\/leaderboard$/.test(lb.path), '«Відкрити лідерборд» не відкриває лідерборд: ' + JSON.stringify(lb));
     errs.push.apply(errs, t.errors); await t.ctx.close();
     t = await page(b, MOB, 'season-live', { path: '/about', lang: 'en' });
+    const mo = await t.p.evaluate(() => ['.ab-a-hero', '.ab-a-league', '.ab-a-comm', '.ab-a-steps', '.ab-left .ab-card:last-child'].map((x) => document.querySelector(x).getBoundingClientRect().top));
+    assert(mo.every((v, i) => !i || v > mo[i - 1]), 'порядок на телефоні (вступ, лідерборд, спільнота, фест, бали): ' + JSON.stringify(mo));
     const cyr = await t.p.evaluate(() => (document.querySelector('#home .ab').innerText.match(/[А-Яа-яІіЇїЄєҐґ]+/g) || []));
     assert(!cyr.length, 'ENG: лишилась кирилиця: ' + cyr.slice(0, 8).join(' '));
     errs.push.apply(errs, t.errors); await t.ctx.close();
