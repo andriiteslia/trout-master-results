@@ -1,0 +1,71 @@
+/* ===== Розділ «Про лігу» (98d-about.js) ===== */
+.ab { display: grid; gap: 16px; align-items: start; }
+.ab-col { display: grid; gap: 16px; min-width: 0; }
+@media (min-width: 980px) { .ab { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; } .ab-col { gap: 20px; } }
+
+/* Вступ — темна картка в стилі картки призу */
+.ab-hero { position: relative; overflow: hidden; border-radius: 20px; padding: 24px 22px 20px; color: #fff;
+  background: radial-gradient(120% 140% at 100% 0%, #1f4d12 0%, #0d1f08 45%, #0a0a0a 100%); }
+.ab-hero::after { content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(190, 230, 140, .26), rgba(190, 230, 140, 0)); }
+.ab-hero > * { position: relative; z-index: 1; }
+.ab-hero small { display: block; color: #9fd35a; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.ab-hero h2 { margin: 6px 0 10px; font-size: 24px; line-height: 1.15; font-weight: 800; letter-spacing: -.015em; }
+.ab-hero p { margin: 0; color: #c4ccd6; font-size: 14.5px; line-height: 1.55; max-width: 560px; }
+.ab-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
+.ab-stat { padding: 12px 12px 11px; border-radius: 14px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .08); }
+.ab-stat b { display: block; font-size: 22px; line-height: 1.1; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+.ab-stat span { display: block; margin-top: 4px; color: #aab3bf; font-size: 12px; line-height: 1.3; }
+
+/* Білі картки */
+.ab-card { padding: 20px; background: #fff; border: 1px solid var(--card-line); border-radius: 20px; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+.ab-card h3 { margin: 0 0 14px; font-size: 17px; line-height: 1.25; font-weight: 750; letter-spacing: -.01em; }
+.ab-card > p { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+/* Як проходить фест */
+.ab-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.ab-steps li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: start; }
+.ab-step__n { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--sel-bg); color: var(--brand-ink); font-size: 14px; font-weight: 750; }
+.ab-steps strong { display: block; margin-top: 5px; font-size: 15px; font-weight: 700; }
+.ab-steps p { margin: 3px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+/* Бали за тур */
+.ab-pts { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ab-pts li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--row-line); }
+.ab-pts li:first-child { border-top: 0; padding-top: 0; }
+.ab-pts .code { justify-self: start; }
+.ab-pts__l { font-size: 14.5px; }
+.ab-pts b { font-size: 17px; font-weight: 800; min-width: 20px; text-align: right; }
+.ab-note { margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+/* Лідерборд сезону: приз і кнопка */
+.ab-prize { position: relative; overflow: hidden; display: flex; align-items: center; min-height: 112px; padding: 16px 40% 16px 16px; border-radius: 16px;
+  background: radial-gradient(120% 140% at 100% 0%, #1f4d12 0%, #0d1f08 45%, #0a0a0a 100%); color: #fff; }
+.ab-prize img { position: absolute; right: -14px; top: 52%; width: 42%; max-width: 190px; height: auto; transform: translateY(-50%) rotate(-10deg);
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .5)); pointer-events: none; }
+.ab-prize > div { position: relative; z-index: 1; }
+.ab-prize small { display: block; color: #9fd35a; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.ab-prize b { display: block; margin: 4px 0 4px; font-size: 17px; line-height: 1.2; font-weight: 800; }
+.ab-prize span { display: block; color: #b8c0cc; font-size: 12.5px; line-height: 1.4; }
+.ab-go { width: 100%; margin-top: 14px; min-height: 46px; }
+.ab .btn2-dark { box-shadow: 0 4px 12px rgba(10, 10, 10, .22); }
+
+/* Спільнота */
+.ab-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.ab-links .btn2 { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.ab-links .btn2 svg { width: 18px; height: 18px; flex: none; }
+.ab-org { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--row-line); display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.ab-org strong { display: block; font-size: 15px; font-weight: 700; }
+.ab-org span { display: block; margin-top: 2px; color: var(--muted); font-size: 13.5px; }
+.ab-org__go { flex: none; text-decoration: none; }
+
+@media (max-width: 979px) {
+  .ab-hero { padding: 22px 18px 18px; }
+  .ab-hero h2 { font-size: 22px; }
+  .ab-stat { padding: 10px 10px 9px; }
+  .ab-stat b { font-size: 20px; }
+  .ab-links .btn2 { flex: 1 1 auto; justify-content: center; min-height: 46px; }
+  .ab-org { flex-direction: column; align-items: stretch; text-align: center; }
+  .ab-org__go { justify-content: center; min-height: 46px; }
+}
+@supports (corner-shape: squircle) { .ab-step__n { corner-shape: round; } }

@@ -228,7 +228,7 @@
   var LEAGUE_SECS = {
     lb: { title: 'Лідерборд', lead: 'Загальний залік сезону', empty: 'Лідерборд сезону з’явиться тут найближчим часом.' },
     partners: { title: 'Партнери', lead: 'Ті, хто підтримує лігу TROUT MASTER' },
-    about: { title: 'Про лігу', lead: 'Що таке TROUT MASTER', empty: 'Розповідь про лігу, правила й формат з’являться тут найближчим часом.' }
+    about: { title: 'Про лігу', lead: 'Що таке TROUT MASTER' }
   };
   var TABBAR = document.getElementById('tabbar');
   function renderLeagueNav() {
@@ -312,6 +312,7 @@
   function secHtml(sec) {
     if (sec === 'partners') return partnersHtml();
     if (sec === 'lb') { var lh = leagueHtml(); if (lh) return lh; }
+    if (sec === 'about') return aboutHtml();
     var c = LEAGUE_SECS[sec];
     return '<div class="home__col home__col--wide"><div class="card empty empty-state league-empty" role="status">' +
       '<img class="empty-state__fish" src="assets/fish.webp?v=2" alt="" width="640" height="296" decoding="async">' +
@@ -319,9 +320,10 @@
       '<button type="button" class="btn btn-primary empty-state__btn" data-sec-go="tours">До турнірів</button></div></div>';
   }
   HOME.body.addEventListener('click', function (e) {
-    if (e.target.closest('[data-sec-go]')) { openSec('tours'); return; }
-    // посилання розділу «Партнери»: кліки по партнерах рахуємо; в апці t.me — усередині Telegram
-    var a = e.target.closest('.pt-card a[href], .pt-join a[href]');
+    var go = e.target.closest('[data-sec-go]');
+    if (go) { openSec(go.getAttribute('data-sec-go') || 'tours'); return; }
+    // посилання розділів «Партнери» й «Про лігу»: кліки по партнерах рахуємо; в апці t.me — усередині Telegram
+    var a = e.target.closest('.pt-card a[href], .pt-join a[href], .ab a[href]');
     if (!a) return;
     if (a.hasAttribute('data-partner')) trackPartner(a.getAttribute('data-partner'));
     var tg = tgApp();

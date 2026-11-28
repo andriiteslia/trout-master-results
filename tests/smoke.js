@@ -69,7 +69,7 @@ async function page(b, opts, fixture, extra) {
   await p.route('https://telegram.org/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
   await p.route('https://t.me/**', (r) => r.fulfill({ status: 200, body: 'ok' }));
   if (extra.clock) await p.clock.install();
-  await p.goto('http://localhost:' + PORT + '/' + (extra.hash || (extra.tg ? '#tgWebAppVersion=8.0&tgWebAppPlatform=ios' : '')));
+  await p.goto('http://localhost:' + PORT + (extra.path || '/') + (extra.hash || (extra.tg ? '#tgWebAppVersion=8.0&tgWebAppPlatform=ios' : '')));
   await p.waitForTimeout(extra.wait || 1800);
   return { ctx, p, errors, posts, gets: () => gets };
 }
@@ -863,6 +863,27 @@ const TESTS = {
     const newer = await open(ver + 'z');
     assert(new RegExp('[?&]v=' + ver + 'z').test(newer.url), 'нова версія не перезавантажила апку: ' + newer.url);
     return same.errors.concat(newer.errors);
+  },
+
+  'про лігу: розділ з даними сезону, кнопка лідерборду, ENG без кирилиці, у TG без бота': async (b) => {
+    const errs = [];
+    let t = await page(b, DESK, 'season-live', { path: '/about' });
+    const a = await t.p.evaluate(() => ({ ok: !!document.querySelector('#home .ab'), stats: Array.from(document.querySelectorAll('.ab-stat b')).map((x) => x.textContent), bot: !!document.querySelector('.ab a[href*="troutmasterua_bot"]'), season: (document.querySelector('.ab-hero small') || {}).textContent }));
+    assert(a.ok, 'розділу «Про лігу» немає');
+    assert(a.stats[0] === '4' && a.stats.includes('3 з 4'), 'цифри сезону: ' + JSON.stringify(a.stats));
+    assert(a.bot && /Сезон/.test(a.season || ''), 'немає бота або сезону: ' + JSON.stringify(a));
+    await t.p.click('.ab-go'); await t.p.waitForTimeout(500);
+    const lb = await t.p.evaluate(() => ({ card: !!document.querySelector('#home .lb-card, #home .lbd'), path: location.pathname, title: document.getElementById('homeTitle').textContent }));
+    assert(lb.title === 'Лідерборд' && /\/leaderboard$/.test(lb.path), '«Відкрити лідерборд» не відкриває лідерборд: ' + JSON.stringify(lb));
+    errs.push.apply(errs, t.errors); await t.ctx.close();
+    t = await page(b, MOB, 'season-live', { path: '/about', lang: 'en' });
+    const cyr = await t.p.evaluate(() => (document.querySelector('#home .ab').innerText.match(/[А-Яа-яІіЇїЄєҐґ]+/g) || []));
+    assert(!cyr.length, 'ENG: лишилась кирилиця: ' + cyr.slice(0, 8).join(' '));
+    errs.push.apply(errs, t.errors); await t.ctx.close();
+    t = await page(b, MOB, 'season-live', { tg: true, hash: '#tgWebAppVersion=8.0&tgWebAppPlatform=ios&tgWebAppStartParam=about' });
+    assert(await t.p.evaluate(() => !!document.querySelector('#home .ab') && !document.querySelector('.ab a[href*="troutmasterua_bot"]')), 'TG: немає розділу або є кнопка бота');
+    errs.push.apply(errs, t.errors); await t.ctx.close();
+    return errs;
   },
 
   'telegram: апка в TG, партнер рахує клік («Партнери»)': async (b) => {
