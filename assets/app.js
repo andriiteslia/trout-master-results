@@ -4672,7 +4672,7 @@ var n = aboutNums();
 var stat = function (big, label) { return '<div class="ab-stat"><b>' + esc(big) + '</b><span>' + esc(label) + '</span></div>'; };
 var step = function (k, t, d) { return '<li><span class="ab-step__n">' + k + '</span><div><strong>' + t + '</strong><p>' + d + '</p></div></li>'; };
 var pts = function (cls, code, label, p) { return '<li><span class="code ' + cls + '">' + code + '</span><span class="ab-pts__l">' + label + '</span><b>' + p + '</b></li>'; };
-var hero = '<section class="ab-hero">' +
+var hero = '<section class="ab-hero ab-a-hero">' +
 (n.season ? '<small>Сезон ' + esc(n.season) + '</small>' : '') +
 '<h2>Ліга турнірів з ловлі форелі</h2>' +
 '<p>TROUT MASTER — серія фестів, де рибалки змагаються один з одним тур за туром. Результати оновлюються наживо, а бали з кожного фесту складаються в загальний лідерборд сезону.</p>' +
@@ -4681,7 +4681,7 @@ stat(n.fests, plural(n.fests, 'фест за сезон', 'фести за се�
 (n.tours ? stat(n.tours, plural(n.toursN, 'тур у фесті', 'тури у фесті', 'турів у фесті')) : '') +
 stat(n.min + ' з ' + n.fests, 'фестів для призу') +
 '</div></section>';
-var steps = '<section class="ab-card"><h3>Як проходить фест</h3><ol class="ab-steps">' +
+var steps = '<section class="ab-card ab-a-steps"><h3>Як проходить фест</h3><ol class="ab-steps">' +
 step(1, 'Реєстрація', 'На сайті або в Telegram-боті, поки є вільні місця. Вартість участі й реквізити — на сторінці фесту.') +
 step(2, 'Жеребкування', 'Визначає, з ким і в якому секторі ви ловите в кожному турі. Сектори розташовані на обох берегах водойми.') +
 step(3, 'Тури', 'У кожному турі ви ловите проти одного суперника. Більше риби — перемога, порівну — нічия.') +
@@ -4696,15 +4696,14 @@ var league = '<section class="ab-card ab-league"><h3>Лідерборд сезо
 '<span>Для тих, хто відвідав ' + n.min + ' з ' + n.fests + ' фестів</span></div></div>' +
 '<button type="button" class="btn2 btn2-dark ab-go" data-sec-go="lb">Відкрити лідерборд</button></section>';
 var link = function (cls, href, label) { return '<a class="btn2 ' + cls + '" href="' + href + '" target="_blank" rel="noopener">' + label + '</a>'; };
-var community = '<section class="ab-card ab-comm"><h3>Спільнота</h3>' +
+var community = '<section class="ab-card ab-comm ab-a-comm"><h3>Спільнота</h3>' +
 '<p>Анонси фестів, жеребкування й фото — у Telegram-чаті та Instagram.</p>' +
 '<div class="ab-links">' + link('btn2-tg', AB_TG, I_TG + '<span>Telegram-чат</span>') + link('btn2-light', AB_IG, AB_I_IG + '<span>Instagram</span>') +
 (IN_TG ? '' : link('btn2-light', AB_BOT, AB_I_BOT + '<span>Бот @troutmasterua_bot</span>')) + '</div>' +
 '<div class="ab-org"><div><strong>Організатор — Андрій Тесля</strong><span>Питання, співпраця й партнерство</span></div>' +
 link('btn2-dark ab-org__go', AB_ORG, '@andriiteslia') + '</div></section>';
-return '<div class="home__col home__col--wide"><div class="ab">' +
-'<div class="ab-col">' + hero + steps + '</div>' +
-'<div class="ab-col">' + score + league + community + '</div>' +
+return '<div class="home__col home__col--wide"><div class="ab">' + hero + community + steps +
+'<div class="ab-col ab-side">' + score + league + '</div>' +
 '</div></div>';
 }
 /* src/js/99-start.js */

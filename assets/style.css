@@ -1960,10 +1960,18 @@ html:has(.mapsheet:not([hidden])){overflow: hidden}
 .lb-row[hidden]{display: none !important}
 
 /* src/css/99e-about.css */
-.ab{display: grid;gap: 16px;align-items: start}
+.ab{display: grid;gap: 16px;align-items: start;grid-template-areas: "hero" "steps" "side" "comm"}
 .ab-col{display: grid;gap: 16px;min-width: 0}
-@media (min-width: 980px){.ab{grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);gap: 20px}
+.ab-a-hero{grid-area: hero}
+.ab-a-steps{grid-area: steps}
+.ab-side{grid-area: side}
+.ab-a-comm{grid-area: comm}
+@media (min-width: 980px){.ab{grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);gap: 20px;grid-template-areas: "hero comm" "steps side"}
 .ab-col{gap: 20px}
+.ab-a-hero, .ab-a-comm{align-self: stretch}
+.ab-comm{display: flex;flex-direction: column}
+.ab-comm .ab-org{margin-top: auto}
+.ab-comm .ab-links{margin-bottom: 16px}
 }
 .ab-hero{position: relative;overflow: hidden;border-radius: 20px;padding: 24px 22px 20px;color: #fff;background: radial-gradient(120% 140% at 100% 0%, #1f4d12 0%, #0d1f08 45%, #0a0a0a 100%)}
 .ab-hero::after{content: "";position: absolute;right: -60px;top: -60px;width: 260px;height: 260px;pointer-events: none;background: radial-gradient(closest-side, rgba(190, 230, 140, .26), rgba(190, 230, 140, 0))}
