@@ -1677,7 +1677,7 @@ body > .topbar, body > .hero, body > .foot{flex: none}
 }
 @media (prefers-reduced-motion: reduce){.hc-chip--live i{animation: none}
 }
-@media (max-width: 979px){.hc-chip{left: 10px;top: 10px;height: 26px;padding: 0 10px;gap: 6px;font-size: 11.5px}
+@media (max-width: 979px){.hc-chip{left: 10px;top: 10px;height: 26px;padding: 1px 10px 0;gap: 6px;font-size: 11.5px;line-height: 1}
 .hc-chip i{width: 6px;height: 6px}
 .hc-chip--live i{box-shadow: 0 0 0 3px rgba(240, 68, 56, 0.2)}
 }
