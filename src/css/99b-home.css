@@ -50,6 +50,8 @@
 .hc-chip--soon { background: rgba(239, 248, 255, 0.95); color: #175cd3; }
 @keyframes hcPulse { 50% { box-shadow: 0 0 0 7px rgba(240, 68, 56, 0.08); } }
 @media (prefers-reduced-motion: reduce) { .hc-chip--live i { animation: none; } }
+/* Телефон: плашка стану на банері — менша (32 → 26 px, 13 → 11.5 px) */
+@media (max-width: 979px) { .hc-chip { left: 10px; top: 10px; height: 26px; padding: 0 10px; gap: 6px; font-size: 11.5px; } .hc-chip i { width: 6px; height: 6px; } .hc-chip--live i { box-shadow: 0 0 0 3px rgba(240, 68, 56, 0.2); } }
 .hc-body { padding: 16px 18px 18px; }
 .hc-t { margin: 0; font-size: 24px; font-weight: 800; font-stretch: 100%; letter-spacing: -0.015em; }
 .hc-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; color: #475467; font-size: 14px; }
