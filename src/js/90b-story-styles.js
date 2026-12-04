@@ -181,7 +181,7 @@
       for (var k = 0; k <= 16; k++) { var xx = W / 2 + 80 - k * (W + 160) / 16; c.lineTo(xx, bandH / 2 + (k % 2 ? 44 : 16)); }
       c.closePath(); c.fillStyle = SS.INK; c.fill();
     });
-    ssHead(c, A, d, W / 2, wide ? 40 : 150, wide ? 330 : 440, '#c9ced8');
+    ssHead(c, A, d, W / 2, wide ? 46 : 150, wide ? 340 : 470, '#c9ced8');
 
     var P = wide ? { fx: 80, fy: 300, fs: 300, rx: 420, ry: 610, rmax: 330, ny: 720, nmax: 640, nfs: 92, sx: 780, sy: 320, sw: 580, ty: 520 }
       : { fx: 80, fy: 520, fs: 380, rx: 490, ry: 930, rmax: 510, ny: 1040, nmax: 920, nfs: 108, sx: 80, sy: 1310, sw: 920, ty: 1500 };
@@ -242,6 +242,7 @@
 
   /* ---------- 3. Глітч-розряд ---------- */
   function ssGlitch(c, W, H, d, A, wide) {
+    if (!wide) return ssGlitchStory(c, W, H, d, A);
     c.fillStyle = SS.INK; c.fillRect(0, 0, W, H);
     c.fillStyle = 'rgba(255,255,255,0.025)'; for (var y = 0; y < H; y += 6) c.fillRect(0, y, W, 2);
     ssHead(c, A, d, W / 2, wide ? 46 : 150, wide ? 340 : 470);
@@ -305,6 +306,72 @@
       c.fillStyle = t.code === 'l' || !t.code ? '#9aa3b2' : SS.INK; ssFont(c, 900, t.lbl.length > 1 ? 16 : 18); c.fillText(t.lbl, x, ly + 36);
     });
     ssFoot(c, W, H, wide, '#ffffff', '#9aa3b2');
+  }
+
+  // Сторіс «Глітч-розряд»: цифра місця на всю ширину з «розрізаними» смугами, рядок показників, розряд улову
+  function ssGlitchStory(c, W, H, d, A) {
+    c.fillStyle = SS.INK; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(255,255,255,0.025)'; for (var y = 0; y < H; y += 6) c.fillRect(0, y, W, 2);
+    ssHead(c, A, d, W / 2, 150, 470);
+    // аватар + ім'я + №
+    var ax = 80, ay = 390, ar = 150, cy = ay + ar / 2;
+    c.beginPath(); c.arc(ax + ar / 2, cy, ar / 2 - 3, 0, Math.PI * 2); c.setLineDash([16, 10]); c.lineWidth = 6; c.strokeStyle = SS.A; c.stroke(); c.setLineDash([]);
+    ssFace(c, A.face, d.ini, ax + 14, ay + 14, ar - 28, ar - 28, 'circle');
+    var lines = [d.sur.toUpperCase(), d.first.toUpperCase()].filter(Boolean);
+    var fs = ssFitLines(c, lines, 720, 70, 900), meta = (d.num ? '№' + d.num : '') + (d.round ? (d.num ? ' · ' : '') + d.round : '');
+    var blockH = lines.length * fs * 0.98 + (meta ? 40 : 0);
+    c.save(); c.translate(ax + ar + 28, cy - blockH / 2); c.transform(1, 0, -0.14, 1, 0, 0);
+    c.fillStyle = '#ffffff'; c.textAlign = 'left';
+    lines.forEach(function (l, i) { c.fillText(l, 0, fs * 0.82 + i * fs * 0.98); });
+    c.restore();
+    if (meta) { c.textAlign = 'left'; c.fillStyle = SS.A; ssTrack(c, 4); ssFont(c, 800, 24); c.fillText(meta, ax + ar + 28, cy + blockH / 2 - 4); ssTrack(c, 0); }
+    // цифра на всю ширину: малюємо в окреме полотно, потім «ріжемо» на смуги й зсуваємо
+    var num = d.place ? String(d.place) : '—', nfs = 470;   // однакова висота для 1 і 12
+    var gw = W, gh = Math.round(nfs * 0.92), g = document.createElement('canvas'); g.width = gw; g.height = gh;
+    var gc = g.getContext('2d'); gc.textAlign = 'center'; gc.font = '900 ' + nfs + 'px ' + SS_F; try { gc.letterSpacing = (-nfs * 0.05) + 'px'; } catch (e) { /* */ }
+    var gb = Math.round(nfs * 0.8);
+    gc.fillStyle = '#ff3df2'; gc.fillText(num, gw / 2 - 14, gb);
+    gc.fillStyle = SS.M; gc.fillText(num, gw / 2 + 14, gb);
+    gc.save(); gc.shadowColor = SS.A; gc.shadowBlur = 70; gc.fillStyle = '#ffffff'; gc.fillText(num, gw / 2, gb); gc.restore();
+    var ny = 580, cuts = [[0, 0.22, 0], [0.22, 0.31, 34], [0.31, 0.52, 0], [0.52, 0.57, -46], [0.57, 0.74, 0], [0.74, 0.8, 24], [0.8, 1, 0]];
+    cuts.forEach(function (k) { var sy = Math.round(k[0] * gh), sh = Math.max(1, Math.round((k[1] - k[0]) * gh)); c.drawImage(g, 0, sy, gw, sh, k[2], ny + sy, gw, sh); });
+    c.fillStyle = SS.A; c.fillRect(120, ny + gh * 0.31, W - 380, 12);
+    c.fillStyle = '#ffffff'; c.fillRect(300, ny + gh * 0.57, W - 520, 6);
+    // «-ТЕ МІСЦЕ · серед 28»
+    var py = ny + gh + 40, suf = d.place ? (d.en ? d.suf : '-' + d.suf).toUpperCase() + ' ' : '';
+    var w1 = (ssFont(c, 900, 84), c.measureText(suf).width), w2 = (ssFont(c, 900, 84), c.measureText(ssT(d, 'МІСЦЕ', 'PLACE')).width);
+    var px = (W - w1 - w2) / 2; c.textAlign = 'left';
+    c.fillStyle = SS.A; c.fillText(suf, px, py); c.fillStyle = '#ffffff'; c.fillText(ssT(d, 'МІСЦЕ', 'PLACE'), px + w1, py);
+    if (d.total) { c.textAlign = 'center'; c.fillStyle = '#9aa3b2'; ssFont(c, 700, 32); c.fillText(ssT(d, 'серед ' + d.total + ' учасників', 'of ' + d.total + ' anglers'), W / 2, py + 52); }
+    // показники рядком
+    var sy0 = py + 100, sw = (W - 160) / 3;
+    c.fillStyle = 'rgba(255,255,255,0.14)'; c.fillRect(80, sy0, W - 160, 2); c.fillRect(80, sy0 + 150, W - 160, 2);
+    [[d.pts, ssT(d, 'БАЛИ', 'POINTS')], [d.fish, ssT(d, 'РИБ', 'FISH')], [d.pct, ssT(d, 'ПЕРЕМОГ', 'WINS')]].forEach(function (st2, i) {
+      var x = 80 + i * sw + sw / 2;
+      if (i) { c.fillStyle = 'rgba(255,255,255,0.14)'; c.fillRect(80 + i * sw, sy0 + 30, 2, 90); }
+      c.textAlign = 'center'; c.fillStyle = '#ffffff'; ssFit(c, st2[0], sw - 40, 76, 900); c.fillText(st2[0], x, sy0 + 92);
+      c.fillStyle = SS.A; ssTrack(c, 4); ssFont(c, 800, 22); c.fillText(st2[1], x, sy0 + 128); ssTrack(c, 0);
+    });
+    // розряд улову
+    var gy = sy0 + 200, gH = 130, n = d.tours.length, mx = Math.max(1, Math.max.apply(null, d.tours.map(function (t) { return t.fish || 0; })));
+    var step = n > 1 ? (W - 160 - 40) / (n - 1) : 0;
+    var pts = d.tours.map(function (t, i) { return [100 + i * step, gy + gH - 10 - ((t.fish || 0) / mx) * (gH - 20)]; });
+    var played = pts.filter(function (p, i) { return d.tours[i].code; });
+    c.textAlign = 'left'; c.fillStyle = '#9aa3b2'; ssTrack(c, 4); ssFont(c, 800, 20); c.fillText(ssT(d, 'РОЗРЯД УЛОВУ', 'CATCH SURGE'), 80, gy - 14); ssTrack(c, 0);
+    if (played.length > 1) {
+      c.save(); c.shadowColor = SS.A; c.shadowBlur = 18; c.lineJoin = 'miter';
+      c.beginPath(); played.forEach(function (p, i) { i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); });
+      c.strokeStyle = ssLin(c, 80, 0, W - 80, 0, [[0, SS.M], [1, SS.A]]); c.lineWidth = 8; c.stroke(); c.restore();
+      c.beginPath(); played.forEach(function (p, i) { i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); });
+      c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.stroke();
+    }
+    var bw = Math.min(54, step - 8), ly = gy + gH + 14;
+    d.tours.forEach(function (t, i) {
+      var x = pts[i][0];
+      c.fillStyle = t.code === 'w' ? SS.A : t.code === 'l' ? '#23262b' : t.code ? '#ffffff' : '#16181c'; c.fillRect(x - bw / 2, ly, bw, 34);
+      c.textAlign = 'center'; c.fillStyle = t.code === 'l' || !t.code ? '#9aa3b2' : SS.INK; ssFont(c, 900, t.lbl.length > 1 ? 15 : 18); c.fillText(t.lbl, x, ly + 24);
+    });
+    ssFoot(c, W, H, false, '#ffffff', '#9aa3b2');
   }
 
   /* ---------- спільне для голо-карток ---------- */
@@ -401,7 +468,7 @@
     c.save(); c.strokeStyle = 'rgba(60,232,112,0.06)'; c.lineWidth = 2;
     for (var k = -H; k < W + H; k += 46) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k + H, H); c.stroke(); c.beginPath(); c.moveTo(k, 0); c.lineTo(k - H, H); c.stroke(); }
     c.restore();
-    ssHead(c, A, d, W / 2, wide ? 40 : 150, wide ? 330 : 470, '#c9ced8');
+    ssHead(c, A, d, W / 2, wide ? 46 : 150, wide ? 340 : 470, '#c9ced8');
 
     var K = wide ? { x: 100, y: 220, w: 1240, h: 740, rot: 1 } : { x: 120, y: 410, w: 840, h: 1180, rot: 2 };
     ssRot(c, K.x + K.w / 2, K.y + K.h / 2, K.rot, function () {
