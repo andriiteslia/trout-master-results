@@ -3319,7 +3319,11 @@ c.fillStyle = SS.INK; c.textAlign = 'center'; ssTrack(c, -3); ssFont(c, 900, d.p
 ssTrack(c, 3); ssFont(c, 900, 20); c.fillText(ssT(d, 'МІСЦЕ', 'PLACE'), 0, 58); ssTrack(c, 0);
 });
 }
-var P = wide ? { x: ix + iw * 0.56, y: iy + (ih - 340) / 2 + 24, w: iw * 0.44 - 26, h: 340 } : { x: ix + 22, y: iy + ih - 22 - 380, w: iw - 44, h: 380 };
+var pW = wide ? iw * 0.44 - 26 : iw - 44;
+var pLines = [d.sur.toUpperCase(), d.first.toUpperCase()].filter(Boolean);
+var pFs = ssFitLines(c, pLines, pW - 60 - 150, 54, 900);
+var pH = Math.ceil(30 + 40 + pLines.length * pFs * 1.02 + 34 + 128 + 34);
+var P = wide ? { x: ix + iw * 0.56, y: iy + Math.max(80, (ih - pH) / 2 + 24), w: pW, h: pH } : { x: ix + 22, y: iy + ih - 22 - Math.max(380, pH), w: pW, h: Math.max(380, pH) };
 ssRR(c, P.x, P.y, P.w, P.h, 28); c.fillStyle = 'rgba(5,8,5,0.78)'; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(232,193,90,0.35)'; c.stroke();
 var px = P.x + 30, pw = P.w - 60, py = P.y + 30;
 var cap = ((d.place ? d.placeTxt + ssT(d, ' місце', ' place') : '') + (d.total ? ssT(d, ' з ', ' of ') + d.total : '') + (d.num ? ' · №' + d.num : '')).toUpperCase();
