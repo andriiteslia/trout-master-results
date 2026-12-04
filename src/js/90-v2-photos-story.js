@@ -366,9 +366,11 @@
           '<button type="button" role="radio" data-kind="card" aria-checked="true">Картка</button>' +
           '<button type="button" role="radio" data-kind="table" aria-checked="false">Таблиця</button></div>' +
         '<div class="story__img"><span class="story__spin" aria-hidden="true"></span></div>' +
-        '<div class="story__fmt" role="radiogroup" aria-label="Формат картинки">' +
+        '<div class="story__row"><div class="story__fmt" role="radiogroup" aria-label="Формат картинки">' +
           '<button type="button" role="radio" data-fmt="story" aria-checked="true">Сторіс 9:16</button>' +
           '<button type="button" role="radio" data-fmt="wide" aria-checked="false"><span class="fmt-c">Допис 4:3</span><span class="fmt-t">Допис 4:5</span></button></div>' +
+          // стиль картки 1…5: тап — наступний (після 5 — знову 1)
+          '<button type="button" class="story__style" aria-label="Стиль картки 1 з 5"><span>1</span></button></div>' +
         '<p class="story__hint" hidden>Утримуй картинку, щоб зберегти її. Якщо не виходить — відкрий апку в браузері.</p>' +
         // зліва — «Закрити», справа — головна дія («Поділитися»; у браузері без неї — «Зберегти»)
         '<div class="story__acts"><button type="button" class="btn btn-secondary story__close">Закрити</button>' +
@@ -390,6 +392,11 @@
         try { localStorage.setItem('tm:storyFmt', story.fmt); } catch (x) { /* */ }
         renderStory();
       });
+      story.el.querySelector('.story__style').addEventListener('click', function () {
+        story.style = story.style % SS.N + 1;
+        try { localStorage.setItem('tm:storyStyle', String(story.style)); } catch (x) { /* */ }
+        renderStory();
+      });
       story.el.querySelector('.story__share').addEventListener('click', function () {
         if (!story.file) return;
         navigator.share({ files: [story.file], title: 'TROUT MASTER', text: story.kind === 'table' ? tableCaption() : storyCaption(story.st) }).catch(function () { /* скасував */ });
@@ -402,6 +409,7 @@
     story.el.querySelector('.story__kind').hidden = !(name && canShareTable());
     story.el.querySelector('.story__kind')._seg = null;
     if (!story.fmt) { try { story.fmt = localStorage.getItem('tm:storyFmt') || 'story'; } catch (x) { story.fmt = 'story'; } }
+    if (!story.style) { try { story.style = Math.min(SS.N, Math.max(1, parseInt(localStorage.getItem('tm:storyStyle'), 10) || 1)); } catch (x) { story.style = 1; } }
     story.el.hidden = false;
     story.el.querySelector('.story__fmt:not(.story__kind)')._seg = null;   // при відкритті — одразу на місці, без «приїзду»
     document.documentElement.classList.add('story-open');
@@ -416,17 +424,25 @@
     segSlide(fmtBox, '[aria-checked="true"]');   // біла «таблетка» їде, як в інших перемикачах
     if (!kindBox.hidden) segSlide(kindBox, '[aria-checked="true"]');
     story.el.setAttribute('aria-label', isTable ? 'Поділитися таблицею' : 'Поділитися результатом');
+    var styleBtn = story.el.querySelector('.story__style');
+    styleBtn.hidden = isTable;
+    if (styleBtn.firstChild.textContent !== String(story.style)) {
+      styleBtn.firstChild.textContent = String(story.style);
+      styleBtn.classList.remove('is-tick'); void styleBtn.offsetWidth; styleBtn.classList.add('is-tick');
+    }
+    styleBtn.setAttribute('aria-label', 'Стиль картки ' + story.style + ' з ' + SS.N);
     var box = story.el.querySelector('.story__img');
     box.classList.toggle('is-wide', fmt === 'wide' && !isTable);
     box.classList.toggle('is-post', fmt === 'wide' && isTable);
     box.innerHTML = '<span class="story__spin" aria-hidden="true"></span>';
     if (story.url) { try { URL.revokeObjectURL(story.url); } catch (e) { /* */ } story.url = null; }
     var token = story.token = (story.token || 0) + 1;
-    (isTable ? tableCanvas(story.me, fmt === 'wide' ? 'post' : 'story') : storyCanvas(st, fmt)).then(function (cv) {
+    (isTable ? tableCanvas(story.me, fmt === 'wide' ? 'post' : 'story')
+      : styledCanvas(st, fmt, story.style).catch(function () { return storyCanvas(st, fmt); })).then(function (cv) {
       cv.toBlob(function (blob) {
         if (!blob || token !== story.token) return;
         var fname = isTable ? 'trout-master-table' + (fmt === 'wide' ? '-4x5' : '-story') + '.png'
-          : 'trout-master-' + (st.num || 'result') + (fmt === 'wide' ? '-4x3' : '-story') + '.png';
+          : 'trout-master-' + (st.num || 'result') + (fmt === 'wide' ? '-4x3' : '-story') + '-' + story.style + '.png';
         story.file = typeof File === 'function' ? new File([blob], fname, { type: 'image/png' }) : null;
         story.url = URL.createObjectURL(blob);
         box.innerHTML = '<img alt="' + (isTable ? esc(tableHeading()) : 'Результат: ' + esc(st.name)) + '" src="' + story.url + '">';

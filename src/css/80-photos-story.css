@@ -142,3 +142,17 @@
 @media (hover: hover) { .story__share:hover, .story__save--main:hover { background: linear-gradient(135deg, #52a014 0%, #30720b 100%); color: #fff; border-color: transparent; } }
 .story__share:active { background: linear-gradient(135deg, #3f7d0f 0%, #245708 100%); color: #fff; }
 
+
+/* Стиль картки 1…5 (src/js/90b-story-styles.js): кругла кнопка праворуч від «Сторіс | Допис» */
+.story__row { display: flex; align-items: center; justify-content: center; gap: 8px; flex: none; }
+.story__row .story__fmt { margin: 0; }
+.story__style { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  background: linear-gradient(135deg, #40ecb4 0%, #3ce870 100%); color: #0a0a0a; font: inherit; font-size: 18px; font-weight: 800;
+  display: grid; place-items: center; box-shadow: 0 4px 14px rgba(60, 232, 112, 0.35); overflow: hidden; }
+.story__style[hidden] { display: none; }
+.story__style span { display: block; line-height: 1; }
+.story__style.is-tick span { animation: story-tick 0.32s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes story-tick { from { transform: translateY(70%); opacity: 0; } to { transform: none; opacity: 1; } }
+.story__style:active { transform: scale(0.94); }
+@media (prefers-reduced-motion: reduce) { .story__style.is-tick span { animation: none; } }
+@supports (corner-shape: squircle) { .story__style { corner-shape: round; } }

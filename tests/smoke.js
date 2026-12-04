@@ -629,6 +629,23 @@ const TESTS = {
     await shot(t.p, 'mob-table-share');
     await t.p.click('[data-kind="card"]'); await t.p.waitForTimeout(2500);
     assert(/Результат:/.test(await t.p.getAttribute('.story__img img', 'alt')), 'перемикач не показав картку учасника');
+    // Стиль картки 1→2→…→5→1; у таблиці кнопки стилю немає
+    await t.p.evaluate(() => { try { localStorage.removeItem('tm:storyStyle'); } catch (e) { /* */ } });
+    assert(await visible(t.p, '.story__style'), 'немає кнопки стилю картки');
+    const s0 = Number(await t.p.textContent('.story__style'));
+    for (let k = 1; k <= 5; k++) {
+      const prev = await t.p.getAttribute('.story__img img', 'src');
+      await t.p.click('.story__style'); await t.p.waitForTimeout(1800);
+      const want = (s0 - 1 + k) % 5 + 1;
+      assert(Number(await t.p.textContent('.story__style')) === want, 'кнопка стилю не показала ' + want);
+      assert(await visible(t.p, '.story__img img') && (await t.p.getAttribute('.story__img img', 'src')) !== prev, 'стиль ' + want + ' не намалювався');
+    }
+    assert(Number(await t.p.textContent('.story__style')) === s0, 'після 5 кліків стиль не повернувся');
+    await t.p.click('[data-fmt="wide"]'); await t.p.waitForTimeout(1800);
+    assert(await visible(t.p, '.story__img img'), 'допис 4:3 у стилі не намалювався');
+    await t.p.click('[data-fmt="story"]'); await t.p.waitForTimeout(600);
+    await t.p.click('[data-kind="table"]'); await t.p.waitForTimeout(1500);
+    assert(!(await visible(t.p, '.story__style')), 'у таблиці видно кнопку стилю картки');
     await t.ctx.close();
     const l = await page(b, MOB, 'list');
     assert(!(await visible(l.p, '#tableShare')), 'кнопка таблиці видна в списку учасників'); await l.ctx.close();
