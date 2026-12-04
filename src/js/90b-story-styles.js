@@ -107,12 +107,12 @@
       if (a < 0.01) continue;
       c.beginPath(); c.arc(x, y, 3, 0, Math.PI * 2); c.fillStyle = 'rgba(60,232,112,' + a.toFixed(3) + ')'; c.fill();
     }
-    var bx = wide ? 860 : 470, by = wide ? 170 : 330, bw = wide ? 520 : 620, bh = wide ? 760 : 900;
+    var bx = wide ? 860 : 470, by = wide ? 170 : 370, bw = wide ? 520 : 620, bh = wide ? 760 : 900;
     ssBolt(c, bx, by, bw, bh); c.fillStyle = ssLin(c, bx, by, bx + bw, by + bh, [[0, SS.M], [1, SS.A]]); c.fill();
     ssHead(c, A, d, W / 2, wide ? 46 : 150, wide ? 340 : 470);
 
     var L1 = wide ? { ax: 80, ay: 250, ar: 190, nx: 300, nmax: 400, py: 690, pmax: 640, sy: 300, sx: 790, sw: 570, ty: 560 }
-      : { ax: 80, ay: 420, ar: 210, nx: 320, nmax: 620, py: 900, pmax: 900, sy: 1080, sx: 80, sw: 920, ty: 1350 };
+      : { ax: 80, ay: 460, ar: 210, nx: 320, nmax: 620, py: 950, pmax: 900, sy: 1140, sx: 80, sw: 920, ty: 1430 };
     // аватар + номер
     var ar = L1.ar;
     c.beginPath(); c.arc(L1.ax + ar / 2, L1.ay + ar / 2, ar / 2, 0, Math.PI * 2); c.fillStyle = '#ffffff'; c.fill();
