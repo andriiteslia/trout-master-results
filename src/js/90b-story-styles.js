@@ -97,6 +97,15 @@
     return rowsN * size + (rowsN - 1) * 14;
   }
 
+  // Партнер FISH.ME.FISH — «наліпка» з легкою тінню; size — ширина, deg — нахил
+  function ssFmf(c, img, cx, cy, size, deg) {
+    if (!img) return;
+    ssRot(c, cx, cy, deg || 0, function () {
+      c.save(); c.shadowColor = 'rgba(0,0,0,0.45)'; c.shadowBlur = size * 0.12; c.shadowOffsetY = size * 0.04;
+      c.drawImage(img, -size / 2, -size / 2, size, size); c.restore();
+    });
+  }
+
   /* ---------- 1. Панк-блискавка ---------- */
   function ssPunk(c, W, H, d, A, wide) {
     c.fillStyle = SS.INK; c.fillRect(0, 0, W, H);
@@ -148,20 +157,21 @@
       c.fillStyle = SS.INK; c.textAlign = 'left'; ssFont(c, 900, wide ? 38 : 44); c.fillText(strip, -stw / 2 + 30, sth * 0.18);
       ssBolt(c, stw / 2 - 66, -sth / 2 + 16, 30, sth - 32); c.fill();
     });
+    ssFmf(c, A.fmf, wide ? 640 : 880, wide ? L1.py + 30 : L1.py + 40, wide ? 150 : 190, 10);
     // три наліпки
-    var stats = [[d.pts, ssT(d, 'БАЛИ', 'POINTS'), '#ffffff', SS.INK, null, -2], [d.fish, ssT(d, 'РИБ', 'FISH'), SS.A, SS.INK, null, 1.5], [d.pct, ssT(d, 'ПЕРЕМОГ', 'WINS'), SS.INK, '#ffffff', '#ffffff', -1]];
+    var stats = [[d.pts, ssT(d, 'БАЛИ', 'POINTS'), '#ffffff', SS.INK, null, -2], [d.fish, ssT(d, 'РИБ', 'FISH'), SS.A, SS.INK, SS.INK, 1.5], [d.pct, ssT(d, 'ПЕРЕМОГ', 'WINS'), SS.INK, '#ffffff', '#ffffff', -1]];
     var cw = (L1.sw - 40) / 3, chh = wide ? 150 : 170;
     stats.forEach(function (s, i) {
       ssRot(c, L1.sx + i * (cw + 20) + cw / 2, L1.sy + chh / 2, s[5], function () {
         ssRR(c, -cw / 2, -chh / 2, cw, chh, 18); c.fillStyle = s[2]; c.fill();
-        if (s[4]) { c.lineWidth = 4; c.strokeStyle = s[4]; c.stroke(); }
+        if (s[4]) { c.lineWidth = s[4] === SS.INK ? 3 : 4; c.strokeStyle = s[4]; c.stroke(); }
         c.fillStyle = s[3]; c.textAlign = 'left';
         ssFit(c, s[0], cw - 52, wide ? 62 : 70, 900); c.fillText(s[0], -cw / 2 + 26, -chh / 2 + (wide ? 82 : 94));
         ssFont(c, 800, wide ? 22 : 26); c.fillText(s[1], -cw / 2 + 26, -chh / 2 + (wide ? 124 : 140));
       });
     });
     ssTourChips(c, d, L1.sx, L1.ty, L1.sw, wide ? Math.min(70, (L1.sw - (Math.ceil(d.tours.length / 2) - 1) * 12) / Math.ceil(d.tours.length / 2)) : Math.min(66, (L1.sw - (d.tours.length - 1) * 8) / d.tours.length), 12, function (t) {
-      return t.code === 'w' ? [SS.A, SS.INK, SS.A] : t.code === 'l' ? [SS.INK, '#7f8794', '#3a3e46'] : t.code ? ['#ffffff', SS.INK, '#ffffff'] : ['#16181c', '#5b6474', '#2a2d33'];
+      return t.code === 'w' ? [SS.A, SS.INK, SS.INK] : t.code === 'l' ? [SS.INK, '#7f8794', '#3a3e46'] : t.code ? ['#ffffff', SS.INK, '#ffffff'] : ['#16181c', '#5b6474', '#2a2d33'];
     }, [-4, 3, -2, 5, -3, 2, -5, 4, -1, 3, -4, 2], wide ? Math.ceil(d.tours.length / 2) : 0);
     ssFoot(c, W, H, wide, '#ffffff', '#9aa3b2');
   }
@@ -193,6 +203,7 @@
       c.fillStyle = '#ffffff'; c.textAlign = 'center'; ssTrack(c, 4); ssFont(c, 900, 24);
       c.fillText((d.num ? '№ ' + d.num : '') + (d.round ? (d.num ? ' · ' : '') + d.round : ''), 0, h / 2 - 20); ssTrack(c, 0);
     });
+    ssFmf(c, A.fmf, P.fx + P.fs - 6, P.fy + 4, wide ? 130 : 170, 12);
     // «5-ТЕ» з вирізаних літер
     var big = d.place ? String(d.place) : '—', isTwo = big.length > 1;
     var x = P.rx, base = P.ry;
@@ -282,6 +293,7 @@
       var nt = '№' + d.num; ssFont(c, 900, 26); var nw2 = c.measureText(nt).width + 28;
       ssRot(c, rx + pw2 + 12 + nw2 / 2, chipY + 24, 2, function () { c.lineWidth = 3; c.strokeStyle = '#ffffff'; c.strokeRect(-nw2 / 2, -22, nw2, 44); c.fillStyle = '#ffffff'; c.textAlign = 'center'; ssFont(c, 900, 26); c.fillText(nt, 0, 9); });
     }
+    ssFmf(c, A.fmf, 560, 880, 140, 8);
     // «Розряд улову»: улов по турах зламаною лінією, що світиться
     c.textAlign = 'left'; c.fillStyle = '#ffffff'; ssFont(c, 900, 30); c.fillText(ssT(d, 'РОЗРЯД УЛОВУ', 'CATCH SURGE'), G.sx, G.sy);
     c.textAlign = 'right'; c.fillStyle = '#9aa3b2'; ssFont(c, 700, 26);
@@ -337,6 +349,7 @@
     cuts.forEach(function (k) { var sy = Math.round(k[0] * gh), sh = Math.max(1, Math.round((k[1] - k[0]) * gh)); c.drawImage(g, 0, sy, gw, sh, k[2], ny + sy, gw, sh); });
     c.fillStyle = SS.A; c.fillRect(120, ny + gh * 0.31, W - 380, 12);
     c.fillStyle = '#ffffff'; c.fillRect(300, ny + gh * 0.57, W - 520, 6);
+    ssFmf(c, A.fmf, W - 150, ny + gh - 120, 170, -8);
     // «-ТЕ МІСЦЕ · серед 28»
     var py = ny + gh + 40, suf = d.place ? (d.en ? d.suf : '-' + d.suf).toUpperCase() + ' ' : '';
     var w1 = (ssFont(c, 900, 84), c.measureText(suf).width), w2 = (ssFont(c, 900, 84), c.measureText(ssT(d, 'МІСЦЕ', 'PLACE')).width);
@@ -426,6 +439,7 @@
     ssFace(c, A.face, d.ini, ax + 6, ay + 6, ar - 12, ar - 12, 'circle');
     c.save(); c.shadowColor = 'rgba(60,232,112,0.85)'; c.shadowBlur = 30; c.fillStyle = '#ffffff'; c.textAlign = 'right';
     ssTrack(c, -6); ssFont(c, 900, 150); c.fillText(d.place ? String(d.place) : '', win.x + win.w - 24, win.y + win.h - 22); ssTrack(c, 0); c.restore();
+    ssFmf(c, A.fmf, win.x + 90, win.y + win.h - 86, 140, -10);
     var pill = (d.place ? d.placeTxt + ssT(d, ' МІСЦЕ', ' PLACE') : '') + (d.total ? ssT(d, ' · З ', ' · OF ') + d.total : '');
     ssTrack(c, 2); ssFont(c, 800, 22); var plw = c.measureText(pill.toUpperCase()).width + 32;
     ssRR(c, win.x + 22, win.y + 20, plw, 44, 22); c.fillStyle = 'rgba(0,0,0,0.5)'; c.fill();
@@ -508,6 +522,7 @@
       c.save(); c.shadowColor = 'rgba(60,232,112,0.45)'; c.shadowBlur = 60;
       c.beginPath(); c.arc(ax + ar / 2, ay + ar / 2, ar / 2, 0, Math.PI * 2); c.fillStyle = '#ffffff'; c.fill(); c.restore();
       ssFace(c, A.face, d.ini, ax + 8, ay + 8, ar - 16, ar - 16, 'circle');
+      ssFmf(c, A.fmf, wide ? ix + 120 : ax - 40, wide ? iy + ih - 130 : ay + 40, wide ? 150 : 160, -12);
       if (d.place) {
         var mr = 95, mx = ax + ar - 40, my = ay + ar - 50;
         ssRot(c, mx, my, -8, function () {
@@ -559,6 +574,7 @@
     return Promise.all([
       loadImg('assets/logo-chrome.webp?v=1').then(function (im) { return im || loadImg('assets/logo-chrome.png?v=1'); }),
       loadImg(photo ? 'assets/players/lg/' + encodeURIComponent(photo) + '?v=' + PHOTO_V : null).then(function (im) { return im || loadImg(photo ? 'assets/players/' + encodeURIComponent(photo) + '?v=' + PHOTO_V : null); }),
+      loadImg('assets/partners/fishmefish.svg?v=1'),
       document.fonts && document.fonts.load ? Promise.all([document.fonts.load('900 80px Fixel'), document.fonts.load('700 30px Fixel')]).catch(function () {}) : null
     ]).then(function (r) {
       var W = wide ? 1440 : 1080, H = wide ? 1080 : 1920, cv = document.createElement('canvas');
@@ -570,7 +586,7 @@
         c.measureText = function (s) { return _mt(I18N.tr(String(s))); };
       }
       c.textBaseline = 'alphabetic';
-      draw(c, W, H, ssData(st), { logo: r[0], face: r[1] }, wide);
+      draw(c, W, H, ssData(st), { logo: r[0], face: r[1], fmf: r[2] }, wide);
       return cv;
     });
   }
