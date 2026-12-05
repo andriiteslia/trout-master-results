@@ -2431,7 +2431,7 @@ return !!p && (p.mode === 'Список учасників' ||
 }
 function tabLabel(name) { return /результат/i.test(name) ? 'Підсумок' : /^тур/i.test(String(name).trim()) ? 'По турах' : name; }
 function initials(n) { if (I18N.en) n = I18N.translit(n); return String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (s) { return s.charAt(0); }).join('').toUpperCase(); }
-var PHOTO_V = 12;
+var PHOTO_V = 13;
 var PHOTOS = store.get('tm:photos', null) || {};
 var IMG_OK = {};
 (store.get('tm:imgok', []) || []).forEach(function (u) { IMG_OK[u] = 1; });
