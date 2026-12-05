@@ -393,8 +393,14 @@
         renderStory();
       });
       story.el.querySelector('.story__style').addEventListener('click', function () {
-        story.style = story.style % SS.N + 1;
-        try { localStorage.setItem('tm:storyStyle', String(story.style)); } catch (x) { /* */ }
+        // окремий стиль для картки учасника (1…5) і для таблиці (1…4)
+        if (story.kind === 'table') {
+          story.tstyle = story.tstyle % TS_N + 1;
+          try { localStorage.setItem('tm:tableStyle', String(story.tstyle)); } catch (x) { /* */ }
+        } else {
+          story.style = story.style % SS.N + 1;
+          try { localStorage.setItem('tm:storyStyle', String(story.style)); } catch (x) { /* */ }
+        }
         renderStory();
       });
       story.el.querySelector('.story__share').addEventListener('click', function () {
@@ -409,6 +415,7 @@
     story.el.querySelector('.story__kind').hidden = !(name && canShareTable());
     story.el.querySelector('.story__kind')._seg = null;
     if (!story.fmt) { try { story.fmt = localStorage.getItem('tm:storyFmt') || 'story'; } catch (x) { story.fmt = 'story'; } }
+    if (!story.tstyle) { try { story.tstyle = Math.min(TS_N, Math.max(1, parseInt(localStorage.getItem('tm:tableStyle'), 10) || 1)); } catch (x) { story.tstyle = 1; } }
     if (!story.style) { try { story.style = Math.min(SS.N, Math.max(1, parseInt(localStorage.getItem('tm:storyStyle'), 10) || 1)); } catch (x) { story.style = 1; } }
     story.el.hidden = false;
     story.el.querySelector('.story__fmt:not(.story__kind)')._seg = null;   // при відкритті — одразу на місці, без «приїзду»
@@ -425,23 +432,23 @@
     if (!kindBox.hidden) segSlide(kindBox, '[aria-checked="true"]');
     story.el.setAttribute('aria-label', isTable ? 'Поділитися таблицею' : 'Поділитися результатом');
     var styleBtn = story.el.querySelector('.story__style');
-    styleBtn.hidden = isTable;
-    if (styleBtn.firstChild.textContent !== String(story.style)) {
-      styleBtn.firstChild.textContent = String(story.style);
+    var sNow = isTable ? story.tstyle : story.style, sMax = isTable ? TS_N : SS.N;
+    if (styleBtn.firstChild.textContent !== String(sNow)) {
+      styleBtn.firstChild.textContent = String(sNow);
       styleBtn.classList.remove('is-tick'); void styleBtn.offsetWidth; styleBtn.classList.add('is-tick');
     }
-    styleBtn.setAttribute('aria-label', 'Стиль картки ' + story.style + ' з ' + SS.N);
+    styleBtn.setAttribute('aria-label', (isTable ? 'Стиль таблиці ' : 'Стиль картки ') + sNow + ' з ' + sMax);
     var box = story.el.querySelector('.story__img');
     box.classList.toggle('is-wide', fmt === 'wide' && !isTable);
     box.classList.toggle('is-post', fmt === 'wide' && isTable);
     box.innerHTML = '<span class="story__spin" aria-hidden="true"></span>';
     if (story.url) { try { URL.revokeObjectURL(story.url); } catch (e) { /* */ } story.url = null; }
     var token = story.token = (story.token || 0) + 1;
-    (isTable ? tableCanvas(story.me, fmt === 'wide' ? 'post' : 'story')
+    (isTable ? tableStyled(story.me, fmt === 'wide' ? 'post' : 'story', story.tstyle).catch(function () { return tableCanvas(story.me, fmt === 'wide' ? 'post' : 'story'); })
       : styledCanvas(st, fmt, story.style).catch(function () { return storyCanvas(st, fmt); })).then(function (cv) {
       cv.toBlob(function (blob) {
         if (!blob || token !== story.token) return;
-        var fname = isTable ? 'trout-master-table' + (fmt === 'wide' ? '-4x5' : '-story') + '.png'
+        var fname = isTable ? 'trout-master-table' + (fmt === 'wide' ? '-4x5' : '-story') + '-' + story.tstyle + '.png'
           : 'trout-master-' + (st.num || 'result') + (fmt === 'wide' ? '-4x3' : '-story') + '-' + story.style + '.png';
         story.file = typeof File === 'function' ? new File([blob], fname, { type: 'image/png' }) : null;
         story.url = URL.createObjectURL(blob);

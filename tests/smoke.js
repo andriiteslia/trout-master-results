@@ -645,7 +645,16 @@ const TESTS = {
     assert(await visible(t.p, '.story__img img'), 'допис 4:3 у стилі не намалювався');
     await t.p.click('[data-fmt="story"]'); await t.p.waitForTimeout(600);
     await t.p.click('[data-kind="table"]'); await t.p.waitForTimeout(1500);
-    assert(!(await visible(t.p, '.story__style')), 'у таблиці видно кнопку стилю картки');
+    // У таблиці свій стиль 1…2 (окремо від картки)
+    assert(await visible(t.p, '.story__style'), 'у таблиці немає кнопки стилю');
+    const t0 = Number(await t.p.textContent('.story__style'));
+    for (let k = 1; k <= 2; k++) {
+      const prev = await t.p.getAttribute('.story__img img', 'src');
+      await t.p.click('.story__style'); await t.p.waitForTimeout(1800);
+      const want = (t0 - 1 + k) % 2 + 1;
+      assert(Number(await t.p.textContent('.story__style')) === want, 'стиль таблиці не став ' + want);
+      assert(await visible(t.p, '.story__img img') && (await t.p.getAttribute('.story__img img', 'src')) !== prev, 'таблиця в стилі ' + want + ' не намалювалась');
+    }
     await t.ctx.close();
     const l = await page(b, MOB, 'list');
     assert(!(await visible(l.p, '#tableShare')), 'кнопка таблиці видна в списку учасників'); await l.ctx.close();
