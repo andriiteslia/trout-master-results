@@ -2866,16 +2866,13 @@ var name = en ? I18N.translit(st.name) : st.name;
 var parts = String(name || '').trim().split(/\s+/);
 var place = st.played > 0 && st.place ? +st.place : null;
 var total = cardPlayersCount() || null;
-var t = place % 100, dd = place % 10;
-var suf = en ? (place ? I18N.ord(place).replace(/^\d+/, '') : '')
-: (t >= 11 && t <= 19 ? 'те' : ({ 1: 'ше', 2: 'ге', 3: 'тє', 7: 'ме', 8: 'ме' }[dd] || 'те'));
 var rm = /round\s*(\d+)/i.exec(ev.title || '') || /раунд\s*(\d+)/i.exec(ev.title || '');
 var codes = { w: 'В', d: 'РН', z: 'БН', l: 'П' }, codesEn = { w: 'W', d: 'FD', z: 'ND', l: 'L' };
 return {
 en: en,
 sur: parts[0] || '', first: parts.slice(1).join(' '),
 ini: initials(st.name), num: st.num,
-place: place, suf: suf, placeTxt: place ? place + (en ? suf : '-' + suf) : '—', total: total,
+place: place, placeTxt: place ? String(place) : '—'    , total: total,
 pts: st.points != null ? String(st.points) : '—',
 fish: String(st.fish || 0),
 pct: st.winRate != null ? Math.round(st.winRate * 100) + '%' : '—',
@@ -2922,8 +2919,8 @@ ssFit(c, line, Math.min(900, w * 2), 26, 600); c.fillText(line, cx, y + h + 44);
 function ssFoot(c, W, H, wide, ink, sub) {
 c.textAlign = 'center';
 if (wide) {
-ssTrack(c, 3); ssFont(c, 800, 22); c.fillStyle = ink;
-c.fillText('РЕЗУЛЬТАТИ Й СТАТИСТИКА · troutmaster.app', W / 2, H - 40); ssTrack(c, 0);
+ssTrack(c, 3); ssFont(c, 800, 24); c.fillStyle = ink; c.fillText('РЕЗУЛЬТАТИ Й СТАТИСТИКА', W / 2, H - 62); ssTrack(c, 0);
+ssFont(c, 500, 24); c.fillStyle = sub; c.fillText('troutmaster.app', W / 2, H - 26);
 return;
 }
 ssTrack(c, 4); ssFont(c, 800, 30); c.fillStyle = ink; c.fillText('РЕЗУЛЬТАТИ Й СТАТИСТИКА', W / 2, 1676); ssTrack(c, 0);
@@ -2963,7 +2960,7 @@ var bx = wide ? 860 : 470, by = wide ? 170 : 370, bw = wide ? 520 : 620, bh = wi
 ssBolt(c, bx, by, bw, bh); c.fillStyle = ssLin(c, bx, by, bx + bw, by + bh, [[0, SS.M], [1, SS.A]]); c.fill();
 ssHead(c, A, d, W / 2, wide ? 46 : 150, wide ? 340 : 470);
 var L1 = wide ? { ax: 80, ay: 250, ar: 190, nx: 300, nmax: 400, py: 690, pmax: 640, sy: 300, sx: 790, sw: 570, ty: 560 }
-: { ax: 80, ay: 460, ar: 210, nx: 320, nmax: 620, py: 950, pmax: 900, sy: 1140, sx: 80, sw: 920, ty: 1430 };
+: { ax: 80, ay: 460, ar: 210, nx: 320, nmax: 620, py: 990, pmax: 900, sy: 1170, sx: 80, sw: 920, ty: 1450 };
 var ar = L1.ar;
 c.beginPath(); c.arc(L1.ax + ar / 2, L1.ay + ar / 2, ar / 2, 0, Math.PI * 2); c.fillStyle = '#ffffff'; c.fill();
 ssFace(c, A.face, d.ini, L1.ax + 8, L1.ay + 8, ar - 16, ar - 16, 'circle');
@@ -2983,7 +2980,7 @@ c.fillStyle = SS.INK; c.textAlign = 'left'; ssFont(c, 900, fs);
 lines.forEach(function (l, i) { c.fillText(l, -sw / 2 + 28, -sh / 2 + 18 + fs * 0.86 + i * fs * 1.06); });
 });
 var pt = d.placeTxt.toUpperCase();
-var pfs = ssFit(c, pt, L1.pmax - 40, wide ? 220 : 260, 900);
+var pfs = ssFit(c, pt, L1.pmax - 40, wide ? 300 : 360, 900);
 ssRot(c, L1.ax, L1.py, -4, function () {
 c.textAlign = 'left'; ssTrack(c, -pfs * 0.04); ssFont(c, 900, pfs);
 c.fillStyle = SS.A; c.fillText(pt, 16, 16); c.fillStyle = SS.INK; c.fillText(pt, 12, 12); c.fillStyle = '#ffffff'; c.fillText(pt, 0, 0);
@@ -3050,9 +3047,6 @@ x += tw + 10;
 }
 var bigFs = wide ? (isTwo ? 110 : 140) : (isTwo ? 140 : 200), cutFs = wide ? (isTwo ? 62 : 76) : (isTwo ? 84 : 110);
 cut(big, bigFs, '#ffffff', SS.INK, null, SS_F, -6, 20);
-if (d.place) String(d.suf).toUpperCase().split('').forEach(function (ch, i) {
-cut(ch, cutFs, i % 2 ? '#ffffff' : SS.INK, i % 2 ? SS.INK : '#ffffff', i % 2 ? SS.INK : null, i % 2 ? 'Georgia, serif' : SS_F, i % 2 ? -3 : 5, 14);
-});
 var lbl = (ssT(d, 'місце', 'place') + (d.total ? ssT(d, ' з ', ' of ') + d.total : '')).toUpperCase();
 ssFont(c, 900, 34); var lw = c.measureText(lbl).width + 36;
 var lx = P.rx, ly = base + 30;
@@ -3106,18 +3100,16 @@ c.save(); c.shadowColor = SS.A; c.shadowBlur = 60; c.fillStyle = '#ffffff'; c.fi
 ssTrack(c, 0);
 c.fillStyle = SS.A; c.fillRect(G.nx + 10, G.ny + nfs * 0.3, Math.min(nw + 40, 420), 16);
 c.fillStyle = '#ffffff'; c.fillRect(G.nx + 60, G.ny + nfs * 0.52, Math.min(nw * 0.7, 280), 8);
-var rx = G.nx + nw + 60, ry = G.ny + nfs * 0.12;
-c.fillStyle = SS.A; ssFont(c, 900, wide ? 80 : 96); c.fillText(d.place ? (d.en ? d.suf : '-' + d.suf).toUpperCase() : '', rx, ry + (wide ? 70 : 84));
-c.fillStyle = '#ffffff'; ssFont(c, 900, wide ? 52 : 62); c.fillText(ssT(d, 'МІСЦЕ', 'PLACE'), rx, ry + (wide ? 140 : 166));
-if (d.total) { c.fillStyle = '#9aa3b2'; ssFont(c, 700, wide ? 26 : 32); c.fillText(ssT(d, 'серед ' + d.total + ' учасників', 'of ' + d.total + ' anglers'), rx, ry + (wide ? 186 : 220)); }
-var chipY = ry + (wide ? 214 : 252), pl = (d.pts + ssT(d, ' БАЛИ', ' PTS'));
+var rx = G.nx + nw + 60, ry = G.ny + nfs * 0.2;
+c.fillStyle = SS.A; ssFont(c, 900, wide ? 72 : 86); c.fillText(ssT(d, 'МІСЦЕ', 'PLACE'), rx, ry + (wide ? 66 : 80));
+if (d.total) { c.fillStyle = '#9aa3b2'; ssFont(c, 700, wide ? 26 : 32); c.fillText(ssT(d, 'серед ' + d.total + ' учасників', 'of ' + d.total + ' anglers'), rx, ry + (wide ? 112 : 132)); }
+var chipY = ry + (wide ? 140 : 164), pl = (d.pts + ssT(d, ' БАЛИ', ' PTS'));
 ssFont(c, 900, 26); var pw2 = c.measureText(pl).width + 32;
 ssRot(c, rx + pw2 / 2, chipY + 24, -3, function () { c.fillStyle = SS.A; c.fillRect(-pw2 / 2, -24, pw2, 48); c.fillStyle = SS.INK; c.textAlign = 'center'; ssFont(c, 900, 26); c.fillText(pl, 0, 9); });
 if (d.num) {
 var nt = '№' + d.num; ssFont(c, 900, 26); var nw2 = c.measureText(nt).width + 28;
 ssRot(c, rx + pw2 + 12 + nw2 / 2, chipY + 24, 2, function () { c.lineWidth = 3; c.strokeStyle = '#ffffff'; c.strokeRect(-nw2 / 2, -22, nw2, 44); c.fillStyle = '#ffffff'; c.textAlign = 'center'; ssFont(c, 900, 26); c.fillText(nt, 0, 9); });
 }
-ssFmf(c, A.fmf, 560, 880, 140, 8);
 c.textAlign = 'left'; c.fillStyle = '#ffffff'; ssFont(c, 900, 30); c.fillText(ssT(d, 'РОЗРЯД УЛОВУ', 'CATCH SURGE'), G.sx, G.sy);
 c.textAlign = 'right'; c.fillStyle = '#9aa3b2'; ssFont(c, 700, 26);
 c.fillText(d.fish + ssT(d, ' риб · ', ' fish · ') + d.pct + ssT(d, ' перемог', ' wins'), G.sx + G.sw, G.sy);
@@ -3133,6 +3125,7 @@ c.beginPath(); played.forEach(function (p, i) { i ? c.lineTo(p[0], p[1]) : c.mov
 c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.stroke();
 }
 var ly = cy0 + chH + 30;
+ssFmf(c, A.fmf, G.sx + G.sw / 2, cy0 + chH / 2 + 20, 130, 8);
 d.tours.forEach(function (t, i) {
 var x = pts[i][0];
 c.textAlign = 'center'; c.fillStyle = '#ffffff'; ssFont(c, 900, wide ? 22 : 26); c.fillText(t.code ? String(t.fish) : '·', x, ly);
@@ -3169,8 +3162,8 @@ cuts.forEach(function (k) { var sy = Math.round(k[0] * gh), sh = Math.max(1, Mat
 c.fillStyle = SS.A; c.fillRect(120, ny + gh * 0.31, W - 380, 12);
 c.fillStyle = '#ffffff'; c.fillRect(300, ny + gh * 0.57, W - 520, 6);
 ssFmf(c, A.fmf, W - 150, ny + gh - 120, 170, -8);
-var py = ny + gh + 40, suf = d.place ? (d.en ? d.suf : '-' + d.suf).toUpperCase() + ' ' : '';
-var w1 = (ssFont(c, 900, 84), c.measureText(suf).width), w2 = (ssFont(c, 900, 84), c.measureText(ssT(d, 'МІСЦЕ', 'PLACE')).width);
+var py = ny + gh + 40, suf = '';
+var w1 = 0, w2 = (ssFont(c, 900, 84), c.measureText(ssT(d, 'МІСЦЕ', 'PLACE')).width);
 var px = (W - w1 - w2) / 2; c.textAlign = 'left';
 c.fillStyle = SS.A; c.fillText(suf, px, py); c.fillStyle = '#ffffff'; c.fillText(ssT(d, 'МІСЦЕ', 'PLACE'), px + w1, py);
 if (d.total) { c.textAlign = 'center'; c.fillStyle = '#9aa3b2'; ssFont(c, 700, 32); c.fillText(ssT(d, 'серед ' + d.total + ' учасників', 'of ' + d.total + ' anglers'), W / 2, py + 52); }
@@ -3248,7 +3241,7 @@ ssFace(c, A.face, d.ini, ax + 6, ay + 6, ar - 12, ar - 12, 'circle');
 c.save(); c.shadowColor = 'rgba(60,232,112,0.85)'; c.shadowBlur = 30; c.fillStyle = '#ffffff'; c.textAlign = 'right';
 ssTrack(c, -6); ssFont(c, 900, 150); c.fillText(d.place ? String(d.place) : '', win.x + win.w - 24, win.y + win.h - 22); ssTrack(c, 0); c.restore();
 ssFmf(c, A.fmf, win.x + 90, win.y + win.h - 86, 140, -10);
-var pill = (d.place ? d.placeTxt + ssT(d, ' МІСЦЕ', ' PLACE') : '') + (d.total ? ssT(d, ' · З ', ' · OF ') + d.total : '');
+var pill = (d.place ? ssT(d, 'МІСЦЕ ', 'PLACE ') + d.place : '') + (d.total ? ssT(d, ' З ', ' OF ') + d.total : '');
 ssTrack(c, 2); ssFont(c, 800, 22); var plw = c.measureText(pill.toUpperCase()).width + 32;
 ssRR(c, win.x + 22, win.y + 20, plw, 44, 22); c.fillStyle = 'rgba(0,0,0,0.5)'; c.fill();
 c.fillStyle = '#ffffff'; c.textAlign = 'left'; c.fillText(pill.toUpperCase(), win.x + 38, win.y + 50); ssTrack(c, 0);
@@ -3339,7 +3332,7 @@ var pH = Math.ceil(30 + 40 + pLines.length * pFs * 1.02 + 34 + 128 + 34);
 var P = wide ? { x: ix + iw * 0.56, y: iy + Math.max(80, (ih - pH) / 2 + 24), w: pW, h: pH } : { x: ix + 22, y: iy + ih - 22 - Math.max(380, pH), w: pW, h: Math.max(380, pH) };
 ssRR(c, P.x, P.y, P.w, P.h, 28); c.fillStyle = 'rgba(5,8,5,0.78)'; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(232,193,90,0.35)'; c.stroke();
 var px = P.x + 30, pw = P.w - 60, py = P.y + 30;
-var cap = ((d.place ? d.placeTxt + ssT(d, ' місце', ' place') : '') + (d.total ? ssT(d, ' з ', ' of ') + d.total : '') + (d.num ? ' · №' + d.num : '')).toUpperCase();
+var cap = ((d.place ? ssT(d, 'місце ', 'place ') + d.place : '') + (d.total ? ssT(d, ' з ', ' of ') + d.total : '') + (d.num ? ' · №' + d.num : '')).toUpperCase();
 c.textAlign = 'left'; c.fillStyle = '#e8c15a'; ssTrack(c, 3); ssFit(c, cap, pw - 150, 22, 800); c.fillText(cap, px, py + 22); ssTrack(c, 0);
 var lines = [d.sur.toUpperCase(), d.first.toUpperCase()].filter(Boolean);
 var fs = ssFitLines(c, lines, pw - 150, 54, 900);
@@ -3367,7 +3360,7 @@ function styledCanvas(st, fmt, style) {
 var wide = fmt === 'wide', photo = PHOTOS[normName(st.name)];
 var draw = SS_DRAW[(Math.max(1, Math.min(SS.N, style | 0)) || 1) - 1];
 return Promise.all([
-loadImg('assets/logo-chrome.webp?v=1').then(function (im) { return im || loadImg('assets/logo-chrome.png?v=1'); }),
+loadImg('assets/logo-chrome.svg?v=1').then(function (im) { return im || loadImg('assets/logo-chrome.png?v=1'); }),
 loadImg(photo ? 'assets/players/lg/' + encodeURIComponent(photo) + '?v=' + PHOTO_V : null).then(function (im) { return im || loadImg(photo ? 'assets/players/' + encodeURIComponent(photo) + '?v=' + PHOTO_V : null); }),
 loadImg('assets/partners/fishmefish.svg?v=1'),
 document.fonts && document.fonts.load ? Promise.all([document.fonts.load('900 80px Fixel'), document.fonts.load('700 30px Fixel')]).catch(function () {}) : null
