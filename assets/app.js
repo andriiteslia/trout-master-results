@@ -882,7 +882,7 @@ var name = selectedPlayerName();
 if (!name || !hasCardData(name)) { pc.body.innerHTML = emptyState('Учасника не знайдено', 'Можливо, дані щойно оновились. Виберіть учасника в таблиці, щоб відкрити його картку.'); return; }
 var st = playerStats(name);
 var sideL = /^л/i.test(st.side) ? 'Л' : /^п/i.test(st.side) ? 'П' : '';
-var sideWord = sideL === 'Л' ? 'лівий' : sideL === 'П' ? 'правий' : '';
+var sideWord = sideL === 'Л' ? 'ліва' : sideL === 'П' ? 'права' : '';
 var ev = (state.payload && state.payload.event) || {};
 document.title = st.name + ' | Trout Master';
 var started = st.played > 0;
@@ -891,7 +891,7 @@ var h = '';
 var nav = cardNav(name);
 var total = cardPlayersCount();
 var placeTxt = started && st.place ? st.place + ' місце' + (total ? ' з ' + total : '') : '';
-var chips = [st.num ? '№ ' + st.num : '', sideWord ? sideWord.charAt(0).toUpperCase() + sideWord.slice(1) + ' берег' : ''].filter(Boolean);
+var chips = [st.num ? '№ ' + st.num : '', sideWord ? sideWord.charAt(0).toUpperCase() + sideWord.slice(1) + ' сторона сектору' : ''].filter(Boolean);
 var I_BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
 var I_NEXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 var I_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
@@ -911,7 +911,8 @@ h += '<header class="pc-hero"><div class="pc-hero__bar">' +
 : '<div class="pc-ava pc-ava--ini" aria-hidden="true"><span class="pc-ini">' + esc(initials(st.name)) + '</span>' +
 (started && st.place ? '<span class="pc-place pc-place--badge' + medal + '">' + st.place + '</span>' : '') + '</div>') +
 '<div class="pc-head__txt"><h1 class="title" id="pcTitle" tabindex="-1">' + esc(st.name) + '</h1>' +
-'<p class="pc-sub m-only">' + esc([st.num ? '№ ' + st.num : '', sideWord ? sideWord + ' берег' : '', placeTxt].filter(Boolean).join(' · ')) + '</p>' +
+'<p class="pc-sub m-only">' + [st.num ? '№ ' + st.num : '', sideWord ? sideWord + ' сторона сектору' : '', placeTxt].filter(Boolean)
+.map(function (t) { return '<span style="white-space:nowrap">' + esc(t) + '</span>'; }).join(' · ') + '</p>' +
 '<p class="pc-chips d-only">' + chips.map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join('') +
 (placeTxt ? '<span class="chip chip-place' + medal + '">' + esc(placeTxt) + '</span>' : '') +
 (ev.title ? '<span class="chip chip-plain">' + esc(ev.title) + '</span>' : '') + '</p>' +
@@ -951,7 +952,7 @@ var res = x.code
 return '<li class="pc-tour' + (x.code ? '' : ' is-wait') + (next ? ' is-next' : '') + '">' +
 '<span class="pc-tour__n"><span class="visually-hidden">Тур </span><span class="hm-sec__b">' + x.n + '</span></span>' +
 '<span class="pc-tour__sec">' + (x.sector ? '<span class="visually-hidden">сектор </span><b>' + x.sector + '</b>' +
-(sideL ? '<span class="pc-side" aria-hidden="true">' + sideL + '</span><span class="visually-hidden">, ' + sideWord + '</span>' : '') : '') + '</span>' +
+(sideL ? '<span class="pc-side" aria-hidden="true">' + sideL + '</span><span class="visually-hidden">, ' + sideWord + ' сторона</span>' : '') : '') + '</span>' +
 '<span class="pc-tour__opp">' + (x.oppName ? '<span class="pc-num">№' + x.oppNum + '</span> ' + esc(x.oppName) : (x.oppNum ? '№' + x.oppNum : '')) + '</span>' +
 '<span class="pc-tour__res">' + res + '</span>' +
 (x.code ? '<span class="visually-hidden">, ' + RES_TEXT[x.code] + ', ' + x.fish + ' ' + fishWord(x.fish) +

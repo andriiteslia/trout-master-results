@@ -288,7 +288,7 @@
     'Колір і число — середній улов на учасника за тур у секторі за весь турнір': 'Colour and number — average catch per participant per round in the sector over the whole tournament', 'опустився на': 'moved down',
     'Не вдається отримати свіжі дані': 'Can’t get fresh data', 'Показано результати станом на': 'Showing results as of',
     'Не вдалося завантажити результати': 'Couldn’t load the results', 'Сторінка повторить спробу автоматично': 'The page will retry automatically',
-    'сервер відповів': 'server responded', 'Лівий берег': 'Left bank', 'Правий берег': 'Right bank', 'лівий берег': 'left bank', 'правий берег': 'right bank',
+    'сервер відповів': 'server responded', 'Лівий берег': 'Left bank', 'Правий берег': 'Right bank', 'лівий берег': 'left bank', 'правий берег': 'right bank', 'Ліва сторона сектору': 'Left side of the sector', 'Права сторона сектору': 'Right side of the sector', 'ліва сторона сектору': 'left side of the sector', 'права сторона сектору': 'right side of the sector', 'ліва сторона': 'left side', 'права сторона': 'right side',
     'Попередній учасник': 'Previous participant', 'Наступний учасник': 'Next participant', 'Картка учасника': 'Player card',
     'в середньому по турніру': 'tournament average', 'по турніру в середньому': 'tournament average', 'за тур': 'per round',
     'найдовша серія': 'longest streak', 'серія': 'streak', 'поспіль': 'in a row', 'різниця': 'difference', 'турніру': 'in the tournament',
