@@ -293,6 +293,7 @@ const srv=http.createServer((q,r)=>{let p=path.join(ROOT,decodeURIComponent(q.ur
   - Статуси причин недоставки: `bcWhy_`.
 - **Telegram ID:** перевіряється підписом через `BOT_TOKEN`.
 - **Журнали:** «Відвідування» і «Журнал візитів» ведуть статистику.
+- **Колір кнопок бота:** `styleMarkup_()` у `tgApi_`/`tgPhoto_` додає `style` (`SETTINGS.BUTTON_STYLE`, за замовчуванням `'success'`) кожній кнопці без свого `style` — розсилки, особисті результати, привітання, «Поділитися».
 - **«Поділитися» в Telegram** — `shareMsg_` (дія `shareMsg` у `doPost`): `savePreparedInlineMessage` для перевіреного `user_id`; фото — `SHARE_PHOTO` (og.jpg сайту). Нова дія в `doPost` → після зміни «Нова версія» розгортання.
 - **Кліки по партнерах:** `a[data-partner]` → `trackPartner()` шле `{action:'pclick', partner, dev, vid, tg}` → `partnerClick_` пише в прихований «Журнал кліків», `ensurePartnerBlock_` додає блок партнера на «Партнери» (формули COUNTIFS/COUNTUNIQUEIFS, конверсія — від унікальних із «Журналу візитів»). Новий action у `doPost` — після зміни потрібна «Нова версія» розгортання.
 

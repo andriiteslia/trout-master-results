@@ -46,7 +46,10 @@ var SETTINGS = {
   // Сайт (міні-застосунок) — для кнопки в привітанні бота
   SITE_URL: 'https://troutmaster.app/',
   // Відповідь бота на Start. Порожньо — бот мовчить.
-  BOT_GREETING: 'Привіт! Тут онлайн-результати та реєстрація на турніри TROUT MASTER 🎣\nНатисни кнопку нижче, щоб відкрити застосунок.'
+  BOT_GREETING: 'Привіт! Тут онлайн-результати та реєстрація на турніри TROUT MASTER 🎣\nНатисни кнопку нижче, щоб відкрити застосунок.',
+  // Колір кнопок під повідомленнями бота (Bot API 9.4): 'success' — зелена, 'primary' — синя, 'danger' — червона,
+  // '' — як раніше (прозора). Старі версії Telegram показують кнопку без кольору.
+  BUTTON_STYLE: 'success'
 };
 
 /**
@@ -2252,7 +2255,7 @@ function tgPhoto_(chatId, photo, caption, markup) {
   var token = PropertiesService.getScriptProperties().getProperty('BOT_TOKEN');
   var form = { chat_id: String(chatId), photo: photo };
   if (caption) { form.caption = caption; form.parse_mode = 'HTML'; }
-  if (markup) form.reply_markup = JSON.stringify(markup);
+  if (markup) form.reply_markup = JSON.stringify(styleMarkup_(markup));
   var resp = UrlFetchApp.fetch('https://api.telegram.org/bot' + String(token).trim() + '/sendPhoto', { method: 'post', payload: form, muteHttpExceptions: true });
   try { return JSON.parse(resp.getContentText()); } catch (e) { return null; }
 }
@@ -3067,7 +3070,21 @@ function bcWhy_(res) {
   return '';
 }
 
+/** Фарбує кнопки під повідомленням (SETTINGS.BUTTON_STYLE), якщо в кнопки ще немає свого style. */
+function styleMarkup_(markup) {
+  var st = SETTINGS.BUTTON_STYLE;
+  if (!st || !markup || !markup.inline_keyboard) return markup;
+  markup.inline_keyboard.forEach(function (row) {
+    (row || []).forEach(function (b) { if (b && typeof b === 'object' && !b.style) b.style = st; });
+  });
+  return markup;
+}
+
 function tgApi_(method, payload) {
+  if (payload) {
+    if (payload.reply_markup) styleMarkup_(payload.reply_markup);
+    if (payload.result && payload.result.reply_markup) styleMarkup_(payload.result.reply_markup);   // savePreparedInlineMessage («Поділитися»)
+  }
   var token = PropertiesService.getScriptProperties().getProperty('BOT_TOKEN');
   var resp = UrlFetchApp.fetch('https://api.telegram.org/bot' + String(token).trim() + '/' + method, {
     method: 'post', contentType: 'application/json', payload: JSON.stringify(payload), muteHttpExceptions: true
