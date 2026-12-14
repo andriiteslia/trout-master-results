@@ -289,21 +289,32 @@
     [LEAGUE_NAV, TABBAR].forEach(function (nav) { if (nav) navRO.observe(nav); });
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasureNavs);
-  // Партнери ліги: картка на кожного (зараз FISH.ME.FISH), нижче — «Стати партнером»
+  // Партнери ліги: картка на кожного, нижче — «Стати партнером».
+  // web: true — кнопка веде на сайт (кольору бренду, btn2-<id>), інакше — у Telegram.
+  // logo — кругла іконка (телефон), art — логотип на панелі бренду (комп; без нього — logo), bg — колір панелі
   var PARTNERS = [{
-    name: 'FISH.ME.FISH', logo: 'assets/partners/fishmefish.svg?v=2', url: 'https://t.me/fishmefish_japan', handle: '@fishmefish_japan',
+    id: 'fmf', name: 'FISH.ME.FISH', logo: 'assets/partners/fishmefish.svg?v=2', url: 'https://t.me/fishmefish_japan', handle: '@fishmefish_japan',
+    bg: 'linear-gradient(160deg, #7ba3e6 0%, #5b8fe0 45%, #3a72d4 100%)',
     tag: 'Японські приманки',
     text: 'Топові японські приманки — нові й б/у, зокрема дефіцитні моделі, а також витратні матеріали й аксесуари для ловлі хижої риби.'
+  }, {
+    id: 'ibis', name: 'IBIS', logo: 'assets/partners/ibis-round.svg?v=2', art: 'assets/partners/ibis-mark.svg?v=1', url: 'https://ibis-gear.com/', handle: 'ibis-gear.com', web: true,
+    bg: '#00785F',
+    tag: 'Рибальство та туризм',
+    text: 'Магазин спорядження для риболовлі від команди рибалок-ентузіастів: якісні снасті й аксесуари.'
   }];
+  var I_WEB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg>';
   var I_TG = '<svg class="tg-ic" viewBox="26 23 446 446" aria-hidden="true"><path d="M192.579 406.775C179.579 406.775 181.912 401.775 177.246 389.442L139.246 264.108L375.246 116.775L402.912 124.108L379.912 186.775L192.579 406.775Z" fill="#C8DAEA"/><path d="M192.579 406.775C202.579 406.775 206.912 402.108 212.579 396.775C221.245 388.442 332.579 280.108 332.579 280.108L264.245 263.442L200.912 303.442L192.579 403.442V406.775Z" fill="#A9C9DD"/><path d="M199.245 304.775L360.579 423.775C378.912 433.775 392.245 428.775 396.912 406.775L462.579 97.4416C469.245 70.4416 452.245 58.4416 434.579 66.4416L49.2453 215.108C22.912 225.775 23.2453 240.442 44.5787 246.775L143.579 277.775L372.579 133.442C383.245 126.775 393.245 130.442 385.245 137.775L199.245 304.775Z" fill="url(#tgPlaneP)"/><defs><linearGradient id="tgPlaneP" x1="295.882" y1="235.958" x2="379.215" y2="369.292" gradientUnits="userSpaceOnUse"><stop stop-color="#EFF7FC"/><stop offset="1" stop-color="#fff"/></linearGradient></defs></svg>';
   function partnersHtml() {
     var cards = PARTNERS.map(function (p) {
-      return '<article class="pt-card">' +
-        '<span class="pt-logo"><img src="' + esc(p.logo) + '" alt="" width="288" height="288" decoding="async"></span>' +
-        '<div class="pt-body"><span class="pt-tag">' + esc(p.tag) + '</span><h2 class="pt-name">' + esc(p.name) + '</h2>' +
+      var img = function (src, w, h) { return '<img src="' + esc(src) + '" alt="" width="' + w + '" height="' + h + '" decoding="async">'; };
+      return '<article class="pt-card pt-card--' + esc(p.id) + '" style="--pt-bg:' + esc(p.bg) + '">' +
+        '<div class="pt-body"><div class="pt-head"><div><span class="pt-tag">' + esc(p.tag) + '</span><h2 class="pt-name">' + esc(p.name) + '</h2></div>' +
+        '<span class="pt-logo">' + img(p.logo, p.art ? 90 : 288, p.art ? 90 : 288) + '</span></div>' +
         '<p class="pt-text">' + esc(p.text) + '</p>' +
-        '<a class="btn2 btn2-tg pt-go" data-partner="' + esc(p.name) + '" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + I_TG +
-        '<span>' + esc(p.handle) + '</span></a></div></article>';
+        '<a class="btn2 ' + (p.web ? 'btn2-' + esc(p.id) : 'btn2-tg') + ' pt-go" data-partner="' + esc(p.name) + '" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + (p.web ? I_WEB : I_TG) +
+        '<span>' + esc(p.handle) + '</span></a></div>' +
+        '<div class="pt-art" aria-hidden="true">' + (p.art ? img(p.art, 162, 64) : img(p.logo, 288, 288)) + '</div></article>';
     }).join('');
     return '<div class="home__col home__col--wide"><div class="pt-list">' + cards + '</div>' +
       '<div class="pt-join"><div><strong>Стати партнером ліги</strong><span>Пропозиції співпраці й партнерства — пишіть Андрію</span></div>' +
@@ -328,6 +339,7 @@
     if (a.hasAttribute('data-partner')) trackPartner(a.getAttribute('data-partner'));
     var tg = tgApp();
     if (IN_TG && tg && typeof tg.openTelegramLink === 'function' && /^https:\/\/t\.me\//.test(a.href)) { e.preventDefault(); tg.openTelegramLink(a.href); }
+    else if (IN_TG && tg && typeof tg.openLink === 'function' && /^https:\/\//.test(a.href)) { e.preventDefault(); tg.openLink(a.href); }   // сайт партнера — у браузері
   });
 
   // Плашка «Сезон 2026–2027» над заголовком — на всіх розділах (раніше заповнювалась лише на «Турнірах»,

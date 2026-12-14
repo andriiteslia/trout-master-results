@@ -1872,6 +1872,33 @@ html.tg.has-tabbar .regbar.solo .partner{bottom: 14px}
 .league-empty .empty-state__fish{animation: partner-float 2s ease-in-out infinite alternate}
 @media (prefers-reduced-motion: reduce){.league-empty .empty-state__fish{animation: none}
 }
+.pt-card{position: relative;overflow: hidden}
+.pt-head{display: flex;align-items: flex-start;justify-content: space-between;gap: 14px}
+.pt-head .pt-name{margin-bottom: 6px}
+.pt-card--ibis .pt-logo{background: none;box-shadow: 0 8px 20px rgba(0, 120, 95, 0.28)}
+.pt-card--ibis .pt-logo img{width: 100%;filter: none}
+.pt-art{display: none}
+.btn2-ibis{text-decoration: none;color: #fff;border: 0;background: linear-gradient(180deg, #0a9273 0%, #00785F 100%);box-shadow: 0 4px 12px rgba(0, 120, 95, 0.28);transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease}
+@media (hover: hover){.btn2-ibis:hover{filter: brightness(1.08);transform: translateY(-1px);box-shadow: 0 8px 18px rgba(0, 120, 95, 0.36)}
+}
+.btn2-ibis:active{transform: scale(0.97)}
+.btn2-ibis:focus-visible{outline: 3px solid rgba(0, 120, 95, 0.45);outline-offset: 3px}
+@media (min-width: 980px){.pt-list{grid-template-columns: repeat(2, minmax(0, 1fr));align-items: stretch}
+.pt-card{flex-direction: row;align-items: stretch;gap: 0;padding: 0;min-height: 230px;background: var(--pt-bg);border: 0;isolation: isolate}
+.pt-card::before{content: '';position: absolute;z-index: 0;top: 0;bottom: 0;left: -80px;width: calc(58% + 80px);background: #fff;border-radius: 22px;transform: skewX(-9deg);transform-origin: 0 100%}
+.pt-body{flex: 0 0 59%;min-width: 0;display: flex;flex-direction: column;align-items: flex-start;padding: 24px 0 24px 26px;position: relative;z-index: 1}
+.pt-head .pt-logo{display: none}
+.pt-go{margin-top: auto}
+.pt-art{display: grid;place-items: center;flex: 1 1 auto;position: relative;z-index: 1;padding: 0 18px 0 40px}
+.pt-art img{width: 78%;max-width: 170px;height: auto;display: block;filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.22));animation: partner-float 2s ease-in-out infinite alternate}
+.pt-card--ibis .pt-art img{width: 100%;max-width: 180px;filter: none}
+}
+@media (max-width: 979px){.pt-card{flex-direction: column;align-items: stretch;text-align: left;padding: 20px}
+.pt-head .pt-logo{width: 64px;height: 64px}
+.pt-text{margin-left: 0;margin-right: 0}
+}
+@media (prefers-reduced-motion: reduce){.pt-art img{animation: none}
+}
 
 /* src/css/99c-league.css */
 .lbd{display: grid;gap: 20px;align-items: start}
