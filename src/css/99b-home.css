@@ -304,3 +304,42 @@ body > .home { flex: 1 0 auto; }
   .pt-text { margin-left: 0; margin-right: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .pt-art img { animation: none; } }
+
+/* SpinFish — кругла кнопка, що левітує над таббаром (лише телефон, лише розділи ліги); тінь — кольору тла логотипа */
+.spinfab { display: none; }
+@media (max-width: 979px) {
+  html.has-tabbar:not(.story-open) .spinfab {
+    position: fixed; z-index: 40; right: calc(max(16px, env(safe-area-inset-right)) + 4px);
+    bottom: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)));
+    display: block; width: 64px; height: 64px; border-radius: 50%; overflow: hidden;
+    box-shadow: 0 10px 26px rgba(41, 221, 122, 0.55), 0 2px 6px rgba(16, 24, 40, 0.14), 0 0 0 3px #fff;
+    -webkit-tap-highlight-color: transparent; animation: partner-float 2s ease-in-out infinite alternate;
+  }
+}
+.spinfab img { width: 100%; height: 100%; display: block; pointer-events: none; }
+.spinfab:active { animation-play-state: paused; transform: scale(0.94); }
+@supports (corner-shape: squircle) { .spinfab { corner-shape: round; } }
+@media (prefers-reduced-motion: reduce) { .spinfab { animation: none !important; } }
+
+/* SpinFish на компʼютері: пігулка поруч із FISH.ME.FISH; кругле лого в пігулці кольору його тла */
+.partner-web--spin { overflow: hidden; background: #29dd7a; box-shadow: 0 4px 12px rgba(41, 200, 140, 0.34); }
+.partner-web--spin img { width: 100%; height: 100%; object-fit: cover; filter: none; }
+@media (hover: hover) { .partner-web--spin:hover img { transform: scale(1.08); } }
+@media (hover: hover) { .partner-web--spin:hover { box-shadow: 0 8px 18px rgba(41, 200, 140, 0.44); } }
+/* SpinFish у «Партнерах» */
+.pt-card--spin .pt-logo { background: none; box-shadow: 0 8px 20px rgba(41, 221, 122, 0.4); overflow: hidden; }
+.pt-card--spin .pt-logo img { width: 100%; filter: none; border-radius: 50%; }
+.btn2-spin { text-decoration: none; color: #fff; border: 0; background: linear-gradient(180deg, #2fd39a 0%, #14b47a 100%); box-shadow: 0 4px 12px rgba(20, 180, 122, 0.32); transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease; }
+@media (hover: hover) { .btn2-spin:hover { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 8px 18px rgba(20, 180, 122, 0.4); } }
+.btn2-spin:active { transform: scale(0.97); }
+.btn2-spin:focus-visible { outline: 3px solid rgba(20, 180, 122, 0.45); outline-offset: 3px; }
+@media (min-width: 980px) {
+  .pt-card--spin .pt-art img { width: 100%; max-width: 210px; filter: drop-shadow(0 8px 16px rgba(0, 70, 50, 0.3)); }
+  /* «Стати партнером» — четверта клітинка сітки: прямокутна, як картки, пунктир лишається */
+  .pt-list .pt-join { margin-top: 0; min-height: 230px; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 24px 26px; }
+  .pt-list .pt-join strong { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+  .pt-list .pt-join span { margin-top: 8px; font-size: 14.5px; }
+}
+@media (max-width: 979px) { .pt-list .pt-join { margin-top: 0; } }
+html.sec-partners .spinfab { display: none !important; }   /* на «Партнерах» є картка SpinFish */
+.foot__plogo--spin { border-radius: 50%; }
