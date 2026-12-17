@@ -283,7 +283,7 @@
     var half = Math.ceil(N / 2);
     // «14 (6, 8)» на аркуші «Сайт»: верхній берег 6, нижній 8 (нумерація та сама — по колу від нижнього лівого)
     var split = state.payload && state.payload.sectorsSplit;
-    if (split && +split[0] + +split[1] === N) half = +split[1];
+    if (split && +split[0] + +split[1] === N) half = +split[1];   // [0, 10] — усі на нижньому, [10, 0] — усі на верхньому
     var cols = Math.max(half, N - half);
     var tour = state.pondTour;
     if (tour !== 'all' && !S.totals[tour]) tour = state.pondTour = 'all';
@@ -318,9 +318,9 @@
     return '<section class="card pc-block"><h2 class="pc-h2">Карта водойми</h2>' +
       '<div class="pond-chips" role="group" aria-label="Тур для карти">' + chips + '</div>' +
       '<div class="pond" style="--pond-n:' + cols + '" role="img" aria-label="Карта водойми: ' + caption + '">' +
-        '<div class="pond-row pond-row--top">' + top + '</div>' +
+        (top ? '<div class="pond-row pond-row--top">' + top + '</div>' : '') +   // берег без секторів не малюємо
         '<div class="pond-water"><span>водойма</span></div>' +
-        '<div class="pond-row">' + bottom + '</div>' +
+        (bottom ? '<div class="pond-row">' + bottom + '</div>' : '') +
       '</div><p class="pc-legend">' + caption + ' <span class="pond-key"><i class="is-top"></i>найкращий <i class="is-low"></i>найслабший</span></p></section>';
   }
   document.addEventListener('click', function (e) {

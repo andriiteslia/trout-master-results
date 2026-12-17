@@ -766,8 +766,8 @@ function sectorsFor_(ss, sh) {
   var pu = pultSheet_(ss);
   if (pultHasCfg_(pu)) {
     var top = pultNum_(pu, PULT_SEC_TOP), bot = pultNum_(pu, PULT_SEC_BOT);
-    if (top && bot) return { n: top + bot, top: top, bottom: bot };
-    if (top || bot) return (top || bot) >= 2 ? { n: top || bot, top: null, bottom: null } : null;
+    // заповнено лише один берег — усі сектори на ньому (озера, де ловлять з одного берега); інший = 0
+    if (top || bot) return top + bot >= 2 ? { n: top + bot, top: top, bottom: bot } : null;
   }
   return sectorsCfg_(sh);
 }
@@ -846,7 +846,7 @@ function buildPayload_(ss, arch) {
   var showMoves = !arch && (!sh || String(sh.getRange(CELL_MOVES).getDisplayValue()).trim() !== MOVES_OFF);
   var secCfg = sectorsFor_(ss, sh);
   var sectors = secCfg ? secCfg.n : null;
-  var sectorsSplit = secCfg && secCfg.top ? [secCfg.top, secCfg.bottom] : null;   // [верхній, нижній] берег
+  var sectorsSplit = secCfg && secCfg.top != null ? [secCfg.top, secCfg.bottom] : null;   // [верхній, нижній] берег
   var now = new Date().toISOString();
   var rules = null;
   if (!arch) try { rules = readRules_(ss); } catch (err) { console.error(err); }
@@ -3515,8 +3515,8 @@ function setupPult_(rs, ss, n, prefill) {
     }
   }
   pu.getRange(PULT_SEATS).setNote('Основний склад: скільки учасників до резерву. Хто зареєструвався понад це число — у резерві. Порожньо — як «Кількість місць» на «Сайті» адмінки.');
-  pu.getRange(PULT_SEC_TOP).setNote('Скільки секторів на верхньому березі, напр. 6. Разом з нижнім — карта водойми й секторів у статистиці.');
-  pu.getRange(PULT_SEC_BOT).setNote('Скільки секторів на нижньому березі, напр. 8. Порожні обидва — як «Секторів на водоймі» на «Сайті» адмінки.');
+  pu.getRange(PULT_SEC_TOP).setNote('Скільки секторів на верхньому березі, напр. 6. Разом з нижнім — карта водойми й секторів у статистиці. Порожньо, а нижній заповнено — на верхньому секторів немає.');
+  pu.getRange(PULT_SEC_BOT).setNote('Скільки секторів на нижньому березі, напр. 8. Заповнено лише один берег — усі сектори на ньому. Порожні обидва — як «Секторів на водоймі» на «Сайті» адмінки.');
   pu.getRange('A15:B15').breakApart();
 
   // Реєстрація й оплата цього раунду (порожньо — як на «Сайті» адмінки)

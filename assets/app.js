@@ -1485,9 +1485,9 @@ var caption = tour === 'all'
 return '<section class="card pc-block"><h2 class="pc-h2">Карта водойми</h2>' +
 '<div class="pond-chips" role="group" aria-label="Тур для карти">' + chips + '</div>' +
 '<div class="pond" style="--pond-n:' + cols + '" role="img" aria-label="Карта водойми: ' + caption + '">' +
-'<div class="pond-row pond-row--top">' + top + '</div>' +
+(top ? '<div class="pond-row pond-row--top">' + top + '</div>' : '') +
 '<div class="pond-water"><span>водойма</span></div>' +
-'<div class="pond-row">' + bottom + '</div>' +
+(bottom ? '<div class="pond-row">' + bottom + '</div>' : '') +
 '</div><p class="pc-legend">' + caption + ' <span class="pond-key"><i class="is-top"></i>найкращий <i class="is-low"></i>найслабший</span></p></section>';
 }
 document.addEventListener('click', function (e) {
