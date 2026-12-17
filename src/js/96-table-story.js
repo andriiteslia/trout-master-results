@@ -19,7 +19,7 @@
     return s.rows.filter(function (r) { return r.place; }).sort(function (a, b) { return a.place - b.place; });
   }
   function photoFor(name, big) {
-    var f = PHOTOS[normName(name)];
+    var f = photoOf(name);
     if (!f) return Promise.resolve(null);
     var small = 'assets/players/' + encodeURIComponent(f) + '?v=' + PHOTO_V;
     return big ? loadImg('assets/players/lg/' + encodeURIComponent(f) + '?v=' + PHOTO_V).then(function (im) { return im || loadImg(small); }) : loadImg(small);

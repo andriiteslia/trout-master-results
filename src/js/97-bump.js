@@ -65,7 +65,7 @@
         (fin <= 3 ? ' style="--c:' + MED[fin] + '"' : '') + '/>';
     }).join('');
     var dots = D.rows.map(function (r) {
-      var f = PHOTOS[normName(r.name)];
+      var f = photoOf(r.name);
       return '<button type="button" class="bump__dot' + (f ? ' has-ph' : '') + '" data-k="' + esc(r.key) + '" aria-label="' + esc(r.name) + '">' +
         '<span class="bump__av">' + esc(initials(r.name)) +
         (f ? '<img src="assets/players/' + encodeURIComponent(f) + '?v=' + PHOTO_V + '" alt="" loading="lazy" decoding="async">' : '') + '</span>' +

@@ -36,6 +36,11 @@
   var PHOTO_V = 14;   // збільшити, коли фото замінено на нові (щоб Telegram і браузери не тримали старі)
   // Список фото пам'ятаємо в браузері: при наступному відкритті фото малюються одразу, без проміжних ініціалів
   var PHOTOS = store.get('tm:photos', null) || {};
+  // Фото за ім'ям; приписку в кінці імені з таблиці — «(к)», «к)», «(капітан)» тощо — ігноруємо
+  function photoOf(name) {
+    var k = normName(name);
+    return PHOTOS[k] || PHOTOS[k.replace(/\s*\(?[^()\s]*\)$/, '').replace(/\s*\([^()]*\)$/, '').trim()] || '';
+  }
   // Картинки, які браузер уже завантажував (фото учасників, банери раундів): їх показуємо одразу, без проявлення
   var IMG_OK = {};
   (store.get('tm:imgok', []) || []).forEach(function (u) { IMG_OK[u] = 1; });
@@ -55,7 +60,7 @@
     }
   }, true);
   function avatarHtml(name) {
-    var f = PHOTOS[normName(name)];
+    var f = photoOf(name);
     var src = f ? 'assets/players/' + encodeURIComponent(f) + '?v=' + PHOTO_V : '';
     return '<span class="av' + (f ? ' av--ph' + (IMG_OK[src] ? '' : ' av--fade') : '') + '" aria-hidden="true">' + esc(initials(name)) +
       (f ? '<img src="' + src + '" alt="" decoding="async"' + (IMG_OK[src] ? '' : ' loading="lazy"') + '>' : '') + '</span>';
@@ -190,7 +195,7 @@
   function storyCanvas(st, fmt) {
     var wide = fmt === 'wide';
     var ev = (state.payload && state.payload.event) || {};
-    var photo = PHOTOS[normName(st.name)];
+    var photo = photoOf(st.name);
     var total = cardPlayersCount();
     var F = 'Fixel, system-ui, sans-serif';
     return Promise.all([

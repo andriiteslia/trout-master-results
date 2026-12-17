@@ -562,7 +562,7 @@
   var SS_DRAW = [ssPunk, ssPoster, ssGlitch, ssPrism, ssFullArt];
   // Картинка учасника в стилі 1…5; fmt: 'story' | 'wide'
   function styledCanvas(st, fmt, style) {
-    var wide = fmt === 'wide', photo = PHOTOS[normName(st.name)];
+    var wide = fmt === 'wide', photo = photoOf(st.name);
     var draw = SS_DRAW[(Math.max(1, Math.min(SS.N, style | 0)) || 1) - 1];
     return Promise.all([
       loadImg('assets/logo-chrome.svg?v=1').then(function (im) { return im || loadImg('assets/logo-chrome.png?v=1'); }),

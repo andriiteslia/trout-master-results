@@ -52,7 +52,7 @@
     function ava(st) {
       var medal = st.place >= 1 && st.place <= 3 ? ' medal-' + st.place : '';
       var badge = st.place ? '<span class="pc-place pc-place--badge' + medal + '">' + st.place + '</span>' : '';
-      var ph = PHOTOS[normName(st.name)];
+      var ph = photoOf(st.name);
       return ph
         ? '<div class="pc-ava cmp-ava" aria-hidden="true"><img src="assets/players/lg/' + encodeURIComponent(ph) + '?v=' + PHOTO_V + '" alt="" decoding="async" onerror="this.onerror=null;this.src=this.src.replace(\'/lg/\',\'/\')">' + badge + '</div>'
         : '<div class="pc-ava pc-ava--ini cmp-ava" aria-hidden="true"><span class="pc-ini">' + esc(initials(st.name)) + '</span>' + badge + '</div>';

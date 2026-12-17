@@ -905,8 +905,8 @@ h += '<header class="pc-hero"><div class="pc-hero__bar">' +
 '<button type="button" class="pc-share d-only" data-act="share" aria-label="Поділитися карткою">' + I_SHARE + '<span>Поділитися карткою</span></button>' +
 '</span></div>' +
 '<div class="pc-hero__main">' +
-(PHOTOS[normName(st.name)]
-? '<div class="pc-ava" aria-hidden="true"><img src="assets/players/lg/' + encodeURIComponent(PHOTOS[normName(st.name)]) + '?v=' + PHOTO_V + '" alt="" decoding="async" onerror="this.onerror=null;this.src=this.src.replace(\'/lg/\',\'/\')">' +
+(photoOf(st.name)
+? '<div class="pc-ava" aria-hidden="true"><img src="assets/players/lg/' + encodeURIComponent(photoOf(st.name)) + '?v=' + PHOTO_V + '" alt="" decoding="async" onerror="this.onerror=null;this.src=this.src.replace(\'/lg/\',\'/\')">' +
 (started && st.place ? '<span class="pc-place pc-place--badge' + medal + '">' + st.place + '</span>' : '') + '</div>'
 : '<div class="pc-ava pc-ava--ini" aria-hidden="true"><span class="pc-ini">' + esc(initials(st.name)) + '</span>' +
 (started && st.place ? '<span class="pc-place pc-place--badge' + medal + '">' + st.place + '</span>' : '') + '</div>') +
@@ -1070,7 +1070,7 @@ document.title = 'Порівняння | Trout Master';
 function ava(st) {
 var medal = st.place >= 1 && st.place <= 3 ? ' medal-' + st.place : '';
 var badge = st.place ? '<span class="pc-place pc-place--badge' + medal + '">' + st.place + '</span>' : '';
-var ph = PHOTOS[normName(st.name)];
+var ph = photoOf(st.name);
 return ph
 ? '<div class="pc-ava cmp-ava" aria-hidden="true"><img src="assets/players/lg/' + encodeURIComponent(ph) + '?v=' + PHOTO_V + '" alt="" decoding="async" onerror="this.onerror=null;this.src=this.src.replace(\'/lg/\',\'/\')">' + badge + '</div>'
 : '<div class="pc-ava pc-ava--ini cmp-ava" aria-hidden="true"><span class="pc-ini">' + esc(initials(st.name)) + '</span>' + badge + '</div>';
@@ -2434,6 +2434,10 @@ function tabLabel(name) { return /результат/i.test(name) ? 'Підсу�
 function initials(n) { if (I18N.en) n = I18N.translit(n); return String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (s) { return s.charAt(0); }).join('').toUpperCase(); }
 var PHOTO_V = 14;
 var PHOTOS = store.get('tm:photos', null) || {};
+function photoOf(name) {
+var k = normName(name);
+return PHOTOS[k] || PHOTOS[k.replace(/\s*\(?[^()\s]*\)$/, '').replace(/\s*\([^()]*\)$/, '').trim()] || '';
+}
 var IMG_OK = {};
 (store.get('tm:imgok', []) || []).forEach(function (u) { IMG_OK[u] = 1; });
 var imgOkT = 0;
@@ -2452,7 +2456,7 @@ imgOkT = setTimeout(function () { store.set('tm:imgok', Object.keys(IMG_OK).slic
 }
 }, true);
 function avatarHtml(name) {
-var f = PHOTOS[normName(name)];
+var f = photoOf(name);
 var src = f ? 'assets/players/' + encodeURIComponent(f) + '?v=' + PHOTO_V : '';
 return '<span class="av' + (f ? ' av--ph' + (IMG_OK[src] ? '' : ' av--fade') : '') + '" aria-hidden="true">' + esc(initials(name)) +
 (f ? '<img src="' + src + '" alt="" decoding="async"' + (IMG_OK[src] ? '' : ' loading="lazy"') + '>' : '') + '</span>';
@@ -2580,7 +2584,7 @@ do { ctx.font = weight + ' ' + s + 'px Fixel, system-ui, sans-serif'; s -= 1; } 
 function storyCanvas(st, fmt) {
 var wide = fmt === 'wide';
 var ev = (state.payload && state.payload.event) || {};
-var photo = PHOTOS[normName(st.name)];
+var photo = photoOf(st.name);
 var total = cardPlayersCount();
 var F = 'Fixel, system-ui, sans-serif';
 return Promise.all([
@@ -3364,7 +3368,7 @@ ssFoot(c, W, H, wide, '#ffffff', '#c9ced8');
 }
 var SS_DRAW = [ssPunk, ssPoster, ssGlitch, ssPrism, ssFullArt];
 function styledCanvas(st, fmt, style) {
-var wide = fmt === 'wide', photo = PHOTOS[normName(st.name)];
+var wide = fmt === 'wide', photo = photoOf(st.name);
 var draw = SS_DRAW[(Math.max(1, Math.min(SS.N, style | 0)) || 1) - 1];
 return Promise.all([
 loadImg('assets/logo-chrome.svg?v=1').then(function (im) { return im || loadImg('assets/logo-chrome.png?v=1'); }),
@@ -4374,7 +4378,7 @@ if (!s) return [];
 return s.rows.filter(function (r) { return r.place; }).sort(function (a, b) { return a.place - b.place; });
 }
 function photoFor(name, big) {
-var f = PHOTOS[normName(name)];
+var f = photoOf(name);
 if (!f) return Promise.resolve(null);
 var small = 'assets/players/' + encodeURIComponent(f) + '?v=' + PHOTO_V;
 return big ? loadImg('assets/players/lg/' + encodeURIComponent(f) + '?v=' + PHOTO_V).then(function (im) { return im || loadImg(small); }) : loadImg(small);
@@ -4751,7 +4755,7 @@ return '<path class="bump__ln' + (fin <= 3 ? ' is-top' : '') + '" data-k="' + es
 (fin <= 3 ? ' style="--c:' + MED[fin] + '"' : '') + '/>';
 }).join('');
 var dots = D.rows.map(function (r) {
-var f = PHOTOS[normName(r.name)];
+var f = photoOf(r.name);
 return '<button type="button" class="bump__dot' + (f ? ' has-ph' : '') + '" data-k="' + esc(r.key) + '" aria-label="' + esc(r.name) + '">' +
 '<span class="bump__av">' + esc(initials(r.name)) +
 (f ? '<img src="assets/players/' + encodeURIComponent(f) + '?v=' + PHOTO_V + '" alt="" loading="lazy" decoding="async">' : '') + '</span>' +
