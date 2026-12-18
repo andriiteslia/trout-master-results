@@ -18,7 +18,18 @@
       return '<span class="tt' + (i === 2 ? ' tt-3' : '') + (x[3] || '') + '" aria-hidden="true"><b>' + x[0] + '</b><span class="l-d">' + x[1] + '</span><span class="l-m">' + x[2] + '</span></span>';
     }).join('');
   }
+  // Відлік до старту турніру (темна плитка #sTimer, коли старт сьогодні/завтра); о 8:00 — плитки перемальовуються
+  var startTimerId = null;
+  function renderStartTimer() {
+    var el = document.getElementById('sTimer'), s = el && daysToStart();
+    if (!el || !s) { clearInterval(startTimerId); startTimerId = null; return; }
+    var left = s.at.getTime() - Date.now();
+    if (left <= 0) { clearInterval(startTimerId); startTimerId = null; renderKpis(); return; }
+    el.innerHTML = kTimerHtml(left);
+    if (!startTimerId) startTimerId = setInterval(renderStartTimer, 1000);
+  }
   function renderTimer() {
+    renderStartTimer();
     var d = regDeadline();
     var on = !!d && regOpenNow() && (state.view === 'list' || state.view === 'reg');
     reg.timer.hidden = !on;

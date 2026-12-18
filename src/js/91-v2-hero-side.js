@@ -112,6 +112,7 @@
       '<span class="kpi__v">' + valHtml + '</span>' + (extra || '') + '</div>';
   }
   // Дата турніру з підзаголовка («21 листопада • …») → скільки днів до старту
+  var START_HOUR = 8;   // старт турнірів — о 8:00 (однаково для всіх фестивалів)
   function daysToStart() {
     var ev = state.payload && state.payload.event, sub = String((ev && ev.subtitle) || '');
     var m = sub.match(new RegExp('(\\d{1,2})\\s+(' + MONTHS_FULL.join('|') + ')', 'i'));
@@ -123,7 +124,8 @@
     if (days < 0) return null;   // турнір уже минув
     var v = days === 0 ? 'Сьогодні' : days === 1 ? 'Завтра'
       : days + ' <small>' + plural(days, 'день', 'дні', 'днів') + '</small>';
-    return { v: v, date: m[1] + ' ' + m[2].toLowerCase() };
+    d.setHours(START_HOUR, 0, 0, 0);
+    return { v: v, days: days, at: d, date: m[1] + ' ' + m[2].toLowerCase() };
   }
   // Вартість участі з таблиці (B14): число → «1 700 грн», текст — як є; порожньо → ''
   function feeText() {
@@ -185,15 +187,20 @@
       h += kpi('', 'Зареєстровано', 'Учасників', n + (seats ? ' <small>/ ' + seats + '</small>' : ''),
         seats ? '<span class="kpi__bar" role="img" aria-label="' + n + ' з ' + seats + ' місць зайнято"><span style="width:' + pct + '%"></span></span>' : '');
       var start = regOpenNow() ? null : daysToStart();
+      // Сьогодні/завтра і ще не 8:00 — «Старт: Завтра» + живий відлік у темній плитці замість «Реєстрація: Закрита»
+      var soon = start && start.days <= 1 && Date.now() < start.at.getTime();
       if (seats && start) {
-        // Реєстрацію закрито — замість «Вільно» показуємо, скільки лишилось до турніру
-        h += kpi('k-green', 'До старту', 'До старту', start.v, '<span class="kpi__s l-d">' + esc(start.date) + '</span>');
+        // Реєстрацію закрито — замість «Вільно» показуємо, коли турнір
+        h += start.days <= 1
+          ? kpi('k-green', 'Старт', 'Старт', start.v, '<span class="kpi__s l-d">' + esc(start.date) + ', ' + START_HOUR + ':00</span>')
+          : kpi('k-green', 'До старту', 'До старту', start.v, '<span class="kpi__s l-d">' + esc(start.date) + '</span>');
       } else if (seats) {
         h += n < seats
           ? kpi('k-green', 'Вільних місць', 'Вільно', (seats - n) + ' <small class="l-m">' + plural(seats - n, 'місце', 'місця', 'місць') + '</small>', '<span class="kpi__s l-d">далі — резерв</span>')
           : kpi('', 'Резерв', 'Резерв', (n - seats) + ' <small>' + plural(n - seats, 'учасник', 'учасники', 'учасників') + '</small>', '<span class="kpi__s l-d">усі місця зайняті</span>');
       }
       if (regOpenNow() && regDeadline()) h += kpi('k-dark', 'До закриття реєстрації', 'До закриття', '<span id="kTimer"></span>');
+      else if (seats && soon) h += kpi('k-dark', 'До старту', 'До старту', '<span id="sTimer"></span>');
       else if (!regOpenNow()) h += kpi('k-dark k-closed', 'Реєстрація', 'Реєстрація', 'Закрита');   // картка лишається — без порожнього місця
       v2.kpis.innerHTML = h;
       v2.kpis.hidden = false;

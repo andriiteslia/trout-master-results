@@ -180,7 +180,7 @@
     'Trout Master — турніри з ловлі форелі': 'Trout Master — trout fishing tournaments', 'Поточний раунд': 'Current round', 'Зіграні раунди сезону': 'Played rounds of the season', 'Раунди сезону': 'Season rounds', 'Детальніше': 'Details',
     'Реєстрацію відкрито': 'Registration open', 'Завершено': 'Finished', 'Усі раунди': 'All rounds',
     'Наступні раунди з’являться тут після завершення': 'Next rounds will appear here once finished',
-    'Зареєстровано': 'Registered', 'Учасників': 'Participants', 'До старту': 'Starts in', 'Вільних місць': 'Free places', 'Вільно': 'Free',
+    'Зареєстровано': 'Registered', 'Учасників': 'Participants', 'До старту': 'Starts in', 'Старт': 'Start', 'Вільних місць': 'Free places', 'Вільно': 'Free',
     'усі місця зайняті': 'all places taken', 'До закриття реєстрації': 'Registration closes in', 'Закрита': 'Closed',
     'Переможець': 'Winner', 'Лідер': 'Leader', 'Риби': 'Fish', 'Середній': 'Average', 'риби на учасника за тур': 'fish per participant per round',
     'Подіум': 'Podium', 'Найбільше риби': 'Most fish', 'Як рахуються бали': 'How points work',

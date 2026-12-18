@@ -1590,7 +1590,17 @@ return '<span class="visually-hidden">' + (d ? d + ' д ' : '') + h + ' год '
 return '<span class="tt' + (i === 2 ? ' tt-3' : '') + (x[3] || '') + '" aria-hidden="true"><b>' + x[0] + '</b><span class="l-d">' + x[1] + '</span><span class="l-m">' + x[2] + '</span></span>';
 }).join('');
 }
+var startTimerId = null;
+function renderStartTimer() {
+var el = document.getElementById('sTimer'), s = el && daysToStart();
+if (!el || !s) { clearInterval(startTimerId); startTimerId = null; return; }
+var left = s.at.getTime() - Date.now();
+if (left <= 0) { clearInterval(startTimerId); startTimerId = null; renderKpis(); return; }
+el.innerHTML = kTimerHtml(left);
+if (!startTimerId) startTimerId = setInterval(renderStartTimer, 1000);
+}
 function renderTimer() {
+renderStartTimer();
 var d = regDeadline();
 var on = !!d && regOpenNow() && (state.view === 'list' || state.view === 'reg');
 reg.timer.hidden = !on;
@@ -3486,6 +3496,7 @@ function kpi(cls, label, labelM, valHtml, extra) {
 return '<div class="kpi ' + cls + '"><span class="kpi__l"><span class="l-d">' + label + '</span><span class="l-m">' + (labelM || label) + '</span></span>' +
 '<span class="kpi__v">' + valHtml + '</span>' + (extra || '') + '</div>';
 }
+var START_HOUR = 8;
 function daysToStart() {
 var ev = state.payload && state.payload.event, sub = String((ev && ev.subtitle) || '');
 var m = sub.match(new RegExp('(\\d{1,2})\\s+(' + MONTHS_FULL.join('|') + ')', 'i'));
@@ -3497,7 +3508,8 @@ var days = Math.round((d - today) / 864e5);
 if (days < 0) return null;
 var v = days === 0 ? 'Сьогодні' : days === 1 ? 'Завтра'
 : days + ' <small>' + plural(days, 'день', 'дні', 'днів') + '</small>';
-return { v: v, date: m[1] + ' ' + m[2].toLowerCase() };
+d.setHours(START_HOUR, 0, 0, 0);
+return { v: v, days: days, at: d, date: m[1] + ' ' + m[2].toLowerCase() };
 }
 function feeText() {
 var fee = String((state.payload && state.payload.fee) || '').trim();
@@ -3553,14 +3565,18 @@ var pct = seats ? Math.min(100, Math.round(n / seats * 100)) : 0;
 h += kpi('', 'Зареєстровано', 'Учасників', n + (seats ? ' <small>/ ' + seats + '</small>' : ''),
 seats ? '<span class="kpi__bar" role="img" aria-label="' + n + ' з ' + seats + ' місць зайнято"><span style="width:' + pct + '%"></span></span>' : '');
 var start = regOpenNow() ? null : daysToStart();
+var soon = start && start.days <= 1 && Date.now() < start.at.getTime();
 if (seats && start) {
-h += kpi('k-green', 'До старту', 'До старту', start.v, '<span class="kpi__s l-d">' + esc(start.date) + '</span>');
+h += start.days <= 1
+? kpi('k-green', 'Старт', 'Старт', start.v, '<span class="kpi__s l-d">' + esc(start.date) + ', ' + START_HOUR + ':00</span>')
+: kpi('k-green', 'До старту', 'До старту', start.v, '<span class="kpi__s l-d">' + esc(start.date) + '</span>');
 } else if (seats) {
 h += n < seats
 ? kpi('k-green', 'Вільних місць', 'Вільно', (seats - n) + ' <small class="l-m">' + plural(seats - n, 'місце', 'місця', 'місць') + '</small>', '<span class="kpi__s l-d">далі — резерв</span>')
 : kpi('', 'Резерв', 'Резерв', (n - seats) + ' <small>' + plural(n - seats, 'учасник', 'учасники', 'учасників') + '</small>', '<span class="kpi__s l-d">усі місця зайняті</span>');
 }
 if (regOpenNow() && regDeadline()) h += kpi('k-dark', 'До закриття реєстрації', 'До закриття', '<span id="kTimer"></span>');
+else if (seats && soon) h += kpi('k-dark', 'До старту', 'До старту', '<span id="sTimer"></span>');
 else if (!regOpenNow()) h += kpi('k-dark k-closed', 'Реєстрація', 'Реєстрація', 'Закрита');
 v2.kpis.innerHTML = h;
 v2.kpis.hidden = false;
