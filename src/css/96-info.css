@@ -122,3 +122,9 @@ html:has(.mapsheet:not([hidden])) .toast { z-index: 260; }
 .btools__title .plist-paid[hidden] { display: none; }
 /* Телефон: легенда В/РН/БН/П («По турах») — окремим рядком під перемикачем, інакше стискає «Підсумок / По турах» поруч із кнопкою ⤴ */
 @media (max-width: 979px) { .btools .legend { flex: 1 1 100%; } }
+
+/* Розклад турніру — шторка знизу; довгий розклад прокручується всередині */
+.schedsheet { max-height: 86vh; max-height: 86dvh; }
+.schedsheet__body { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; margin: 0 4px 8px; padding: 0 8px; border-radius: 18px; background: #f7f8fa; }
+.schedsheet__body .rules__sched { margin: 0; }
+.schedsheet__body .rules__sched li { padding: 11px 0; }

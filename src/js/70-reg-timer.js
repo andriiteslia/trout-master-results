@@ -72,10 +72,14 @@
     var showReg = isList && regOpenNow();
     // «Статистика» — на місці «Зареєструватися», коли реєстрація закрита і вже є зіграні тури
     var showStats = isList && !showReg && statsReady();
+    // «Розклад турніру» — реєстрацію закрито, турів ще немає, а в положенні є розклад (замість «На головну»)
+    var showSched = isList && !showReg && !showStats && !!schedSection();
     var player = isList ? selectedPlayerName() : null;
     var cardOn = !(state.payload && state.payload.showCard === false);   // B12 на аркуші «Сайт»
     var showCard = cardOn && !!player && hasCardData(player);
-    var other = showReg || showStats;
+    var other = showReg || showStats || showSched;
+    var sbtn = document.getElementById('schedOpen');
+    if (sbtn) sbtn.hidden = !showSched;
     reg.open.hidden = !showReg;
     ts.open.hidden = !showStats;
     pc.open.hidden = !showCard;

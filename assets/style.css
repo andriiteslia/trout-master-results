@@ -1445,6 +1445,10 @@ html:has(.mapsheet:not([hidden])) .toast{z-index: 260}
 .btools__title .plist-paid[hidden]{display: none}
 @media (max-width: 979px){.btools .legend{flex: 1 1 100%}
 }
+.schedsheet{max-height: 86vh;max-height: 86dvh}
+.schedsheet__body{overflow-y: auto;-webkit-overflow-scrolling: touch;overscroll-behavior: contain;margin: 0 4px 8px;padding: 0 8px;border-radius: 18px;background: #f7f8fa}
+.schedsheet__body .rules__sched{margin: 0}
+.schedsheet__body .rules__sched li{padding: 11px 0}
 
 /* src/css/97-compare.css */
 .ic-cmp{display: none}

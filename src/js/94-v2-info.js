@@ -48,6 +48,52 @@
     if (tg && typeof tg.openLink === 'function') { tg.openLink(url); return true; }
     return false;
   }
+  // Розклад: рядки «8:00 — Реєстрація» → таблиця час / подія
+  function schedHtml(items) {
+    return '<ol class="rules__sched" translate="no">' + items.map(function (it) {
+      var p = schedLine(it);
+      if (!p) return '<li class="rules__note">' + esc(it) + '</li>';
+      var gap = /хв|год|min|hour|\bh\b/i.test(p[0]);
+      return '<li' + (gap ? ' class="is-gap"' : '') + '><span class="rules__time">' + esc(p[0]) + '</span><span>' + esc(p[1]) + '</span></li>';
+    }).join('') + '</ol>';
+  }
+  function isSchedSec(sec) {
+    var src = (sec && sec.items) || [];
+    return /розклад|програма|регламент дня/i.test((sec && sec.t) || '') ||
+      (src.length > 2 && src.filter(schedLine).length >= src.length * 0.6);
+  }
+  // Розділ «Розклад турніру» з положення (у ENG — перекладений, якщо є): { t, items } або null
+  function schedSection() {
+    var rules = rulesData();
+    if (!rules) return null;
+    for (var i = 0; i < rules.length; i++) {
+      if (!isSchedSec(rules[i]) || !(rules[i].items || []).length) continue;
+      var rEn = state.payload.rulesEn, e = I18N.en && Array.isArray(rEn) && rEn.length === rules.length && rEn[i];
+      return e && e.items && e.items.length === rules[i].items.length ? { t: e.t || rules[i].t, items: e.items } : rules[i];
+    }
+    return null;
+  }
+  var schedSheet = document.getElementById('schedSheet');
+  function openSchedSheet() {
+    var s = schedSection();
+    if (!s || !schedSheet) return;
+    var ev = (state.payload && state.payload.event) || {};
+    document.getElementById('schedSub').textContent = String(ev.subtitle || '').split(/\s*[•·|]\s*/).filter(Boolean).slice(0, 2).join(' · ');
+    document.getElementById('schedBody').innerHTML = schedHtml(s.items);
+    schedSheet.hidden = false;
+    requestAnimationFrame(function () { schedSheet.classList.add('is-on'); });
+    try { var tg = tgApp(); tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); } catch (e) { /* */ }
+  }
+  function closeSchedSheet() {
+    if (!schedSheet || schedSheet.hidden) return;
+    schedSheet.classList.remove('is-on');
+    setTimeout(function () { schedSheet.hidden = true; }, REDUCED ? 0 : 280);
+  }
+  if (schedSheet) schedSheet.addEventListener('click', function (e) { if (e.target.closest('[data-sched="close"]')) closeSchedSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSchedSheet(); });
+  var schedBtn = document.getElementById('schedOpen');
+  if (schedBtn) schedBtn.addEventListener('click', openSchedSheet);
+
   function openMapSheet() {
     var V = venueCur();
     if (!V || !mapSheet) return;
@@ -123,17 +169,11 @@
     rules.forEach(function (sec0, si) {
       var sec = en ? { t: rEn[si].t || sec0.t, items: rEn[si].items && rEn[si].items.length === (sec0.items || []).length ? rEn[si].items : sec0.items } : sec0;
       var items = sec.items || [], src = sec0.items || [];
-      var sched = /розклад|програма|регламент дня/i.test(sec0.t || '') ||
-        (src.length > 2 && src.filter(schedLine).length >= src.length * 0.6);
+      var sched = isSchedSec(sec0);
       h += '<section class="card pc-block rules__sec">';
       if (sec.t) h += '<h2 class="pc-h2" translate="no">' + (sched ? '' : '<span class="rules__n">' + (++n) + '</span>') + esc(sec.t) + '</h2>';
       if (sched) {
-        h += '<ol class="rules__sched" translate="no">' + items.map(function (it) {
-          var p = schedLine(it);
-          if (!p) return '<li class="rules__note">' + esc(it) + '</li>';
-          var gap = /хв|год|min|hour|\bh\b/i.test(p[0]);
-          return '<li' + (gap ? ' class="is-gap"' : '') + '><span class="rules__time">' + esc(p[0]) + '</span><span>' + esc(p[1]) + '</span></li>';
-        }).join('') + '</ol>';
+        h += schedHtml(items);
       } else if (items.length) {
         h += '<ul class="rules__list" translate="no">' + items.map(function (it) { return '<li>' + linkify(esc(it)) + '</li>'; }).join('') + '</ul>';
       }
