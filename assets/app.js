@@ -4190,10 +4190,15 @@ setTimeout(function () { schedSheet.hidden = true; }, REDUCED ? 0 : 280);
 }
 if (schedSheet) {
 schedSheet.addEventListener('click', function (e) { if (e.target.closest('[data-sched="close"]')) closeSchedSheet(); });
-schedSheet.addEventListener('touchmove', function (e) {
-var b = document.getElementById('schedBody');
-if (!b.contains(e.target) || b.scrollHeight <= b.clientHeight + 1) e.preventDefault();
-}, { passive: false });
+var y0 = 0;
+document.addEventListener('touchstart', function (e) { if (!schedSheet.hidden) y0 = e.touches[0].clientY; }, { passive: true, capture: true });
+document.addEventListener('touchmove', function (e) {
+if (schedSheet.hidden) return;
+var b = document.getElementById('schedBody'), dy = e.touches[0].clientY - y0;
+var can = b.contains(e.target) && b.scrollHeight > b.clientHeight + 1 &&
+!(dy > 0 && b.scrollTop <= 0) && !(dy < 0 && b.scrollTop + b.clientHeight >= b.scrollHeight - 1);
+if (!can && e.cancelable) e.preventDefault();
+}, { passive: false, capture: true });
 }
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSchedSheet(); });
 var schedBtn = document.getElementById('schedOpen');
