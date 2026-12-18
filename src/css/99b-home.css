@@ -343,3 +343,4 @@ body > .home { flex: 1 0 auto; }
 @media (max-width: 979px) { .pt-list .pt-join { margin-top: 0; } }
 html.sec-partners .spinfab { display: none !important; }   /* на «Партнерах» є картка SpinFish */
 .foot__plogo--spin { border-radius: 50%; }
+.rules__lang { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #eef4ff; color: #3554a8; font-size: 14px; font-weight: 600; }

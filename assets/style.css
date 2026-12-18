@@ -1930,6 +1930,7 @@ html.tg.has-tabbar .regbar.solo .partner{bottom: 14px}
 }
 html.sec-partners .spinfab{display: none !important}
 .foot__plogo--spin{border-radius: 50%}
+.rules__lang{margin: 0 0 12px;padding: 10px 14px;border-radius: 12px;background: #eef4ff;color: #3554a8;font-size: 14px;font-weight: 600}
 
 /* src/css/99c-league.css */
 .lbd{display: grid;gap: 20px;align-items: start}

@@ -96,7 +96,7 @@
   }
   // «07:00 — Збір» / «40 хв - Зважування» → [час, подія]; інакше null
   function schedLine(s) {
-    var m = String(s).match(/^(\d{1,2}[:.]\d{2}(?:\s*[-–—]\s*\d{1,2}[:.]\d{2})?|\d+\s*(?:хв|год)\.?)\s*[-–—:]\s*(.+)$/i);
+    var m = String(s).match(/^(\d{1,2}[:.]\d{2}(?:\s*[-–—]\s*\d{1,2}[:.]\d{2})?|\d+\s*(?:хв|год|min(?:utes?)?|h(?:ours?)?)\.?)\s*[-–—:]\s*(.+)$/i);
     return m ? [m[1].replace('.', ':'), m[2]] : null;
   }
   // Посилання в тексті положення робимо клікабельними (текст уже екранований)
@@ -115,18 +115,23 @@
       '<div class="ts-hero__main"><div class="pc-head__txt"><h1 class="title" id="tsTitle" tabindex="-1">Положення</h1>' +
       '<p class="pc-sub">' + esc([ev.title, ev.subtitle].filter(Boolean).join(' · ')) + '</p></div></div></header>' +
       '<div class="pc-sheet rules">';
+    // ENG: положення перекладене в скрипті таблиці (payload.rulesEn); немає перекладу — українською з приміткою.
+    // Текст із таблиці не віддаємо словниковому перекладачу сторінки (translate="no") — він дає мішанину з транслітом.
+    var rEn = state.payload && state.payload.rulesEn, en = I18N.en && Array.isArray(rEn) && rEn.length === rules.length;
+    if (I18N.en && !en) h += '<p class="rules__lang">The rules are available in Ukrainian only.</p>';
     var n = 0;
-    rules.forEach(function (sec) {
-      var items = sec.items || [];
-      var sched = /розклад|програма|регламент дня/i.test(sec.t || '') ||
-        (items.length > 2 && items.filter(schedLine).length >= items.length * 0.6);
+    rules.forEach(function (sec0, si) {
+      var sec = en ? { t: rEn[si].t || sec0.t, items: rEn[si].items && rEn[si].items.length === (sec0.items || []).length ? rEn[si].items : sec0.items } : sec0;
+      var items = sec.items || [], src = sec0.items || [];
+      var sched = /розклад|програма|регламент дня/i.test(sec0.t || '') ||
+        (src.length > 2 && src.filter(schedLine).length >= src.length * 0.6);
       h += '<section class="card pc-block rules__sec">';
-      if (sec.t) h += '<h2 class="pc-h2">' + (sched ? '' : '<span class="rules__n">' + (++n) + '</span>') + esc(sec.t) + '</h2>';
+      if (sec.t) h += '<h2 class="pc-h2" translate="no">' + (sched ? '' : '<span class="rules__n">' + (++n) + '</span>') + esc(sec.t) + '</h2>';
       if (sched) {
         h += '<ol class="rules__sched" translate="no">' + items.map(function (it) {
           var p = schedLine(it);
           if (!p) return '<li class="rules__note">' + esc(it) + '</li>';
-          var gap = /хв|год/i.test(p[0]);
+          var gap = /хв|год|min|hour|\bh\b/i.test(p[0]);
           return '<li' + (gap ? ' class="is-gap"' : '') + '><span class="rules__time">' + esc(p[0]) + '</span><span>' + esc(p[1]) + '</span></li>';
         }).join('') + '</ol>';
       } else if (items.length) {

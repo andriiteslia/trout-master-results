@@ -850,6 +850,8 @@ function buildPayload_(ss, arch) {
   var now = new Date().toISOString();
   var rules = null;
   if (!arch) try { rules = readRules_(ss); } catch (err) { console.error(err); }
+  var rulesEn = null;   // англійська версія положення для перемикача ENG (Google Translate, кеш у властивостях скрипта)
+  if (rules) try { rulesEn = rulesEn_(rules); } catch (err) { console.error(err); }
   var season = null;
   if (!arch) try { season = seasonPayload_(ss, rows); } catch (err) { console.error(err); }
   var venue = null;
@@ -873,6 +875,7 @@ function buildPayload_(ss, arch) {
     paid: paid,
     regAt: regAt,
     rules: rules,
+    rulesEn: rulesEn,
     showMoves: showMoves,
     draw: draw,
     showCard: showCard,
@@ -1316,6 +1319,23 @@ function readRules_(ss) {
     if (t || items.length) out.push({ t: t, items: items });
   });
   return out.length ? out : null;
+}
+
+/**
+ * Положення англійською: та сама структура [{ t, items }]. Пункти розділу перекладаються одним запитом
+ * (рядки через перенос); якщо рядків повернулося інше число — кожен пункт окремо. Не вдалося — null (сайт покаже українською).
+ */
+function rulesEn_(rules) {
+  var out = rules.map(function (sec) {
+    var items = sec.items || [], en = [];
+    if (items.length) {
+      var joined = trEn_(items.join('\n')), parts = joined ? joined.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean) : [];
+      en = parts.length === items.length ? parts : items.map(function (x) { return trEn_(x); });
+    }
+    return { t: sec.t ? trEn_(sec.t) : '', items: en };
+  });
+  var ok = out.every(function (s, i) { return (!rules[i].t || s.t) && s.items.every(Boolean); });
+  return ok ? out : null;
 }
 
 /** Створює аркуш «Положення» із заголовками й підказкою, якщо його ще немає. Запускається з setupSync. */
