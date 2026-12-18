@@ -93,21 +93,38 @@
     document.documentElement.classList.remove('sheet-lock');
     setTimeout(function () { schedSheet.hidden = true; }, REDUCED ? 0 : 280);
   }
-  // Закривається лише кнопкою «Закрити» (без тапу по тлу й свайпів). Жести поза списком гасимо,
-  // а сам список гортається, лише якщо не влазить (компактні рядки — зазвичай влазить)
+  // Закривається кнопкою «Закрити» або свайпом униз (тап по тлу не закриває).
   if (schedSheet) {
     schedSheet.addEventListener('click', function (e) { if (e.target.closest('[data-sched="close"]')) closeSchedSheet(); });
-    // Поки шторка відкрита, жоден свайп не рухає ні її, ні сторінку (на iOS — «гумове» відтягування всього екрана).
-    // Виняток — довгий список, що не влазить: гортається він сам, але не далі своїх країв.
-    var y0 = 0;
-    document.addEventListener('touchstart', function (e) { if (!schedSheet.hidden) y0 = e.touches[0].clientY; }, { passive: true, capture: true });
-    document.addEventListener('touchmove', function (e) {
+    // Свайп униз закриває шторку: вона їде за пальцем; відпустили нижче 90 px (або різкий змах) — закрилась,
+    // інакше повертається на місце. Сторінка під шторкою не рухається. Довгий список спершу гортається сам.
+    var box = schedSheet.querySelector('.mapsheet__box'), drag = null;
+    document.addEventListener('touchstart', function (e) {
       if (schedSheet.hidden) return;
-      var b = document.getElementById('schedBody'), dy = e.touches[0].clientY - y0;
-      var can = b.contains(e.target) && b.scrollHeight > b.clientHeight + 1 &&
-        !(dy > 0 && b.scrollTop <= 0) && !(dy < 0 && b.scrollTop + b.clientHeight >= b.scrollHeight - 1);
-      if (!can && e.cancelable) e.preventDefault();
+      var b = document.getElementById('schedBody');
+      drag = { y0: e.touches[0].clientY, t0: Date.now(), dy: 0, inList: b.contains(e.target) && b.scrollHeight > b.clientHeight + 1, top: b.scrollTop };
+    }, { passive: true, capture: true });
+    document.addEventListener('touchmove', function (e) {
+      if (schedSheet.hidden || !drag) return;
+      var b = document.getElementById('schedBody'), dy = e.touches[0].clientY - drag.y0;
+      // довгий список, гортаємо всередині — не заважаємо, поки він не дійде до верху
+      if (drag.inList && !drag.moving && (dy < 0 || b.scrollTop > 0)) {
+        if (dy < 0 && b.scrollTop + b.clientHeight >= b.scrollHeight - 1 && e.cancelable) e.preventDefault();
+        return;
+      }
+      if (e.cancelable) e.preventDefault();
+      drag.moving = true; drag.dy = Math.max(0, dy);
+      box.style.transition = 'none';
+      box.style.transform = 'translateY(' + drag.dy + 'px)';
     }, { passive: false, capture: true });
+    document.addEventListener('touchend', function () {
+      if (schedSheet.hidden || !drag) return;
+      var d = drag; drag = null;
+      if (!d.moving) return;
+      box.style.transition = ''; box.style.transform = '';
+      var fast = d.dy > 40 && d.dy / Math.max(1, Date.now() - d.t0) > 0.6;
+      if (d.dy > 90 || fast) closeSchedSheet();
+    }, { capture: true });
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSchedSheet(); });
   var schedBtn = document.getElementById('schedOpen');
