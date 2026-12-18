@@ -4174,7 +4174,10 @@ var s = schedSection();
 if (!s || !schedSheet) return;
 var ev = (state.payload && state.payload.event) || {};
 document.getElementById('schedSub').textContent = String(ev.subtitle || '').split(/\s*[•·|]\s*/).filter(Boolean).slice(0, 2).join(' · ');
-document.getElementById('schedBody').innerHTML = schedHtml(s.items);
+var body = document.getElementById('schedBody');
+body.innerHTML = schedHtml(s.items);
+body.scrollTop = 0;
+document.documentElement.classList.add('sheet-lock');
 schedSheet.hidden = false;
 requestAnimationFrame(function () { schedSheet.classList.add('is-on'); });
 try { var tg = tgApp(); tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); } catch (e) {   }
@@ -4182,9 +4185,16 @@ try { var tg = tgApp(); tg && tg.HapticFeedback && tg.HapticFeedback.impactOccur
 function closeSchedSheet() {
 if (!schedSheet || schedSheet.hidden) return;
 schedSheet.classList.remove('is-on');
+document.documentElement.classList.remove('sheet-lock');
 setTimeout(function () { schedSheet.hidden = true; }, REDUCED ? 0 : 280);
 }
-if (schedSheet) schedSheet.addEventListener('click', function (e) { if (e.target.closest('[data-sched="close"]')) closeSchedSheet(); });
+if (schedSheet) {
+schedSheet.addEventListener('click', function (e) { if (e.target.closest('[data-sched="close"]')) closeSchedSheet(); });
+schedSheet.addEventListener('touchmove', function (e) {
+var b = document.getElementById('schedBody');
+if (!b.contains(e.target) || b.scrollHeight <= b.clientHeight + 1) e.preventDefault();
+}, { passive: false });
+}
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSchedSheet(); });
 var schedBtn = document.getElementById('schedOpen');
 if (schedBtn) schedBtn.addEventListener('click', openSchedSheet);

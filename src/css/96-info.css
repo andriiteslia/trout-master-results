@@ -123,8 +123,13 @@ html:has(.mapsheet:not([hidden])) .toast { z-index: 260; }
 /* Телефон: легенда В/РН/БН/П («По турах») — окремим рядком під перемикачем, інакше стискає «Підсумок / По турах» поруч із кнопкою ⤴ */
 @media (max-width: 979px) { .btools .legend { flex: 1 1 100%; } }
 
-/* Розклад турніру — шторка знизу; довгий розклад прокручується всередині */
-.schedsheet { max-height: 86vh; max-height: 86dvh; }
-.schedsheet__body { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; margin: 0 4px 8px; padding: 0 8px; border-radius: 18px; background: #f7f8fa; }
+/* Розклад турніру — шторка знизу: компактні рядки, щоб увесь розклад влазив без прокрутки;
+   закривається лише кнопкою; сторінка під шторкою заблокована (html.sheet-lock) */
+html.sheet-lock, html.sheet-lock body { overflow: hidden; overscroll-behavior: none; }
+.schedsheet { max-height: 92vh; max-height: 92dvh; gap: 6px; touch-action: none; }
+.schedsheet .mapsheet__s { margin-bottom: 2px; }
+.schedsheet__body { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; margin: 0 2px 4px; padding: 2px 12px; border-radius: 16px; background: #f7f8fa; }
 .schedsheet__body .rules__sched { margin: 0; }
-.schedsheet__body .rules__sched li { padding: 11px 0; }
+.schedsheet__body .rules__sched li { grid-template-columns: 48px 1fr; gap: 10px; padding: 5px 0; font-size: 14px; line-height: 1.28; }
+.schedsheet__body .rules__sched li.is-gap { padding: 2px 0; font-size: 13px; }
+.schedsheet .mapsheet__btn--x { height: 46px; }
