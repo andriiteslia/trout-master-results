@@ -307,7 +307,7 @@
     id: 'spin', name: 'SpinFish', logo: 'assets/partners/spinfish-round.webp?v=1', art: 'assets/partners/spinfish-mark.webp?v=1', web: true, spin: true,
     bg: 'url(/assets/partners/spinfish-bg.webp?v=1) center / cover no-repeat, #29dd7a',
     tag: 'Мобільна гра',
-    text: 'Риболовна гра на спінінг для телефона. Уже в Google Play, версія для iOS — незабаром.'
+    text: 'Риболовна гра на спінінг для телефона. Уже в Google Play та App Store.'
   }];
   var I_WEB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg>';
   var I_TG = '<svg class="tg-ic" viewBox="26 23 446 446" aria-hidden="true"><path d="M192.579 406.775C179.579 406.775 181.912 401.775 177.246 389.442L139.246 264.108L375.246 116.775L402.912 124.108L379.912 186.775L192.579 406.775Z" fill="#C8DAEA"/><path d="M192.579 406.775C202.579 406.775 206.912 402.108 212.579 396.775C221.245 388.442 332.579 280.108 332.579 280.108L264.245 263.442L200.912 303.442L192.579 403.442V406.775Z" fill="#A9C9DD"/><path d="M199.245 304.775L360.579 423.775C378.912 433.775 392.245 428.775 396.912 406.775L462.579 97.4416C469.245 70.4416 452.245 58.4416 434.579 66.4416L49.2453 215.108C22.912 225.775 23.2453 240.442 44.5787 246.775L143.579 277.775L372.579 133.442C383.245 126.775 393.245 130.442 385.245 137.775L199.245 304.775Z" fill="url(#tgPlaneP)"/><defs><linearGradient id="tgPlaneP" x1="295.882" y1="235.958" x2="379.215" y2="369.292" gradientUnits="userSpaceOnUse"><stop stop-color="#EFF7FC"/><stop offset="1" stop-color="#fff"/></linearGradient></defs></svg>';
@@ -435,13 +435,13 @@
   });
 
   // ===== SpinFish: посилання за платформою =====
-  // Android → Google Play, iPhone/iPad → Instagram (гра для iOS ще не готова), решта → spinfish.app.
+  // Android → Google Play, iPhone/iPad → App Store, решта (комп'ютер) → Instagram @spinfishapp.
   // Платформу каже Telegram (WebApp.platform), у звичайному браузері — userAgent.
   function spinLink() {
     var tg = tgApp(), p = String((IN_TG && tg && tg.platform) || '').toLowerCase(), ua = navigator.userAgent || '';
     if (/^android/.test(p) || (!p && /Android/i.test(ua))) return { url: 'https://play.google.com/store/apps/details?id=app.spinfish.game&hl=uk', label: 'Google Play' };
-    if (p === 'ios' || (!p && (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)))) return { url: 'https://www.instagram.com/spinfishapp/', label: '@spinfishapp' };
-    return { url: 'https://spinfish.app/', label: 'spinfish.app' };
+    if (p === 'ios' || (!p && (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)))) return { url: 'https://apps.apple.com/app/spin-fish-fishing-simulator/id6829544942', label: 'App Store' };
+    return { url: 'https://www.instagram.com/spinfishapp/', label: '@spinfishapp' };
   }
   // Кнопки SpinFish поза «Партнерами»: кругла над таббаром (телефон) і пігулки поруч із FISH.ME.FISH (комп)
   (function () {
