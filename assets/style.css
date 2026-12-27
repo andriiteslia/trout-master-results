@@ -878,6 +878,7 @@ html, body{background: var(--nav)}
 .pcard .pc-stat dd b{font-size: 18px;font-stretch: 100%}
 .pcard .pc-stats{gap: 10px}
 .pcard .pc-chips li{border-radius: 999px;border-color: var(--card-line)}
+.pcard .pc-tour--head span:first-child{width: 24px;text-align: center}
 
 /* src/css/70-v2-polish.css */
 #tsBack{display: none !important}

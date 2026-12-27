@@ -5,7 +5,7 @@
   function tableHeading() {
     var S = tournamentStats();
     if (S && S.rounds && S.played >= S.rounds) return 'Підсумкова таблиця';
-    if (S && S.rounds && S.played) return 'Після ' + S.played + ' туру з ' + S.rounds;
+    if (S && S.rounds && S.played) return I18N.en ? 'After round ' + S.played + ' of ' + S.rounds : 'Після ' + S.played + ' туру з ' + S.rounds;
     return 'Таблиця';
   }
   function canShareTable() {
@@ -85,7 +85,7 @@
       c.textAlign = 'center'; c.textBaseline = 'alphabetic';
       if (logo) { var lh = L.logoW * 306 / 1020; c.drawImage(logo, W / 2 - L.logoW / 2, L.logoY, L.logoW, lh); }
       track(5); c.fillStyle = '#9aa3b2';
-      var title = String(ev.title || 'TROUT MASTER').toUpperCase();
+      var title = I18N.tr(String(ev.title || 'TROUT MASTER')).toUpperCase();
       fitText(c, title, 900, post ? 22 : 26, 500); c.fillText(title, W / 2, L.titleY); track(0);
       if (ev.subtitle) { c.fillStyle = '#6b7380'; fitText(c, ev.subtitle, 900, post ? 24 : 28, 400); c.fillText(ev.subtitle, W / 2, L.subY); }
       var head = tableHeading(), done = head === 'Підсумкова таблиця';

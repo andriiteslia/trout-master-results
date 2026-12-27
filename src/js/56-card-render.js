@@ -92,7 +92,7 @@
     // Тури (ліва колонка); на широкому екрані праворуч графіки й статистика
     var L = [], R = [];
     L.push([1, '<section class="card pc-block"><h2 class="pc-h2">Тури</h2>' +
-      '<div class="pc-tour pc-tour--head" aria-hidden="true"><span>Тур</span><span>Сектор</span><span>Суперник</span><span class="pc-tour__res">Результат</span></div>' +
+      '<div class="pc-tour pc-tour--head" aria-hidden="true"><span>' + (I18N.en ? '#' : 'Тур') + '</span><span>Сектор</span><span>Суперник</span><span class="pc-tour__res">Результат</span></div>' +
       '<ol class="pc-tours">' +
       st.tours.map(function (x) {
         var next = st.nextTour === x && started;

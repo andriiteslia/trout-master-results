@@ -940,7 +940,7 @@ h += '<p class="info pc-note">Турнір ще не почався. Тут уж
 }
 var L = [], R = [];
 L.push([1, '<section class="card pc-block"><h2 class="pc-h2">Тури</h2>' +
-'<div class="pc-tour pc-tour--head" aria-hidden="true"><span>Тур</span><span>Сектор</span><span>Суперник</span><span class="pc-tour__res">Результат</span></div>' +
+'<div class="pc-tour pc-tour--head" aria-hidden="true"><span>' + (I18N.en ? '#' : 'Тур') + '</span><span>Сектор</span><span>Суперник</span><span class="pc-tour__res">Результат</span></div>' +
 '<ol class="pc-tours">' +
 st.tours.map(function (x) {
 var next = st.nextTour === x && started;
@@ -4455,7 +4455,7 @@ goCard();
 function tableHeading() {
 var S = tournamentStats();
 if (S && S.rounds && S.played >= S.rounds) return 'Підсумкова таблиця';
-if (S && S.rounds && S.played) return 'Після ' + S.played + ' туру з ' + S.rounds;
+if (S && S.rounds && S.played) return I18N.en ? 'After round ' + S.played + ' of ' + S.rounds : 'Після ' + S.played + ' туру з ' + S.rounds;
 return 'Таблиця';
 }
 function canShareTable() {
@@ -4525,7 +4525,7 @@ c.putImageData(img, 0, 0);
 c.textAlign = 'center'; c.textBaseline = 'alphabetic';
 if (logo) { var lh = L.logoW * 306 / 1020; c.drawImage(logo, W / 2 - L.logoW / 2, L.logoY, L.logoW, lh); }
 track(5); c.fillStyle = '#9aa3b2';
-var title = String(ev.title || 'TROUT MASTER').toUpperCase();
+var title = I18N.tr(String(ev.title || 'TROUT MASTER')).toUpperCase();
 fitText(c, title, 900, post ? 22 : 26, 500); c.fillText(title, W / 2, L.titleY); track(0);
 if (ev.subtitle) { c.fillStyle = '#6b7380'; fitText(c, ev.subtitle, 900, post ? 24 : 28, 400); c.fillText(ev.subtitle, W / 2, L.subY); }
 var head = tableHeading(), done = head === 'Підсумкова таблиця';
@@ -4657,7 +4657,7 @@ if (a > 0.01) { c.beginPath(); c.arc(x, y, 3, 0, Math.PI * 2); c.fillStyle = 'rg
 var bw = post ? 420 : 520, bh = bw * 90 / 62, bx = W / 2 - bw * 0.42, by = L.podY - 40;
 ssBolt(c, bx, by, bw, bh); c.fillStyle = ssLin(c, bx, by, bx + bw, by + bh, [[0, SS.M], [1, SS.A]]); c.fill();
 ssHead(c, A, T, W / 2, L.logoY, L.logoW);
-var hd = T.head.toUpperCase();
+var hd = (T.en ? I18N.tr(T.head) : T.head).toUpperCase();
 var hs = ssFit(c, hd, 860, L.headS, 900), hw = c.measureText(hd).width + 56;
 ssRot(c, W / 2, L.headY - hs * 0.34, -2, function () {
 c.fillStyle = '#ffffff'; c.fillRect(-hw / 2, -hs * 0.62 - 14, hw, hs * 1.24 + 28);
@@ -4716,7 +4716,7 @@ var L = tsLayout(T, post, H);
 c.fillStyle = SS.INK; c.fillRect(0, 0, W, H);
 c.fillStyle = 'rgba(255,255,255,0.025)'; for (var y = 0; y < H; y += 6) c.fillRect(0, y, W, 2);
 ssHead(c, A, T, W / 2, L.logoY, L.logoW);
-var hd = T.head.toUpperCase(); c.textAlign = 'center';
+var hd = (T.en ? I18N.tr(T.head) : T.head).toUpperCase();
 var hs = ssFit(c, hd, 700, L.headS, 900);
 c.fillStyle = '#ff3df2'; c.fillText(hd, W / 2 - 5, L.headY); c.fillStyle = SS.M; c.fillText(hd, W / 2 + 5, L.headY);
 c.fillStyle = '#ffffff'; c.fillText(hd, W / 2, L.headY);

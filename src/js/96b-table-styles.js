@@ -49,7 +49,7 @@
     ssBolt(c, bx, by, bw, bh); c.fillStyle = ssLin(c, bx, by, bx + bw, by + bh, [[0, SS.M], [1, SS.A]]); c.fill();
     ssHead(c, A, T, W / 2, L.logoY, L.logoW);
     // заголовок на білій наліпці
-    var hd = T.head.toUpperCase();
+    var hd = (T.en ? I18N.tr(T.head) : T.head).toUpperCase();   // спершу переклад, потім великі літери (інакше — трансліт)
     var hs = ssFit(c, hd, 860, L.headS, 900), hw = c.measureText(hd).width + 56;
     ssRot(c, W / 2, L.headY - hs * 0.34, -2, function () {
       c.fillStyle = '#ffffff'; c.fillRect(-hw / 2, -hs * 0.62 - 14, hw, hs * 1.24 + 28);
@@ -113,7 +113,7 @@
     c.fillStyle = 'rgba(255,255,255,0.025)'; for (var y = 0; y < H; y += 6) c.fillRect(0, y, W, 2);
     ssHead(c, A, T, W / 2, L.logoY, L.logoW);
     // заголовок зі зсувом кольорів
-    var hd = T.head.toUpperCase(); c.textAlign = 'center';
+    var hd = (T.en ? I18N.tr(T.head) : T.head).toUpperCase();   // спершу переклад, потім великі літери (інакше — трансліт) c.textAlign = 'center';
     var hs = ssFit(c, hd, 700, L.headS, 900);
     c.fillStyle = '#ff3df2'; c.fillText(hd, W / 2 - 5, L.headY); c.fillStyle = SS.M; c.fillText(hd, W / 2 + 5, L.headY);
     c.fillStyle = '#ffffff'; c.fillText(hd, W / 2, L.headY);

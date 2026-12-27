@@ -98,3 +98,4 @@
 .pcard .pc-stats { gap: 10px; }
 .pcard .pc-chips li { border-radius: 999px; border-color: var(--card-line); }
 
+.pcard .pc-tour--head span:first-child { width: 24px; text-align: center; }   /* «#» / «Тур» над кружечком номера */
